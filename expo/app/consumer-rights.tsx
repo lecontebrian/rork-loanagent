@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   backButton: {
     width: 40,
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   sectionCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   resourceCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 12,

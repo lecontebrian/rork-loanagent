@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 5,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   checkboxTextContainer: {
     flex: 1,
