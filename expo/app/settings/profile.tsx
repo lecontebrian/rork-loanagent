@@ -1,15 +1,16 @@
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { ArrowLeft, Camera, Mail, Phone, MapPin, Calendar, User as UserIcon } from 'lucide-react-native';
+import { ArrowLeft, Mail, Phone, MapPin, Calendar, User as UserIcon, Wallet, Star, Users, FileText, HelpCircle, Settings } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import React, { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { EM, Glass, TabBar } from '@/components/emerald';
+import { Chevron, GlassRows, IconTile, Row } from '@/components/emeraldChrome';
 
 export default function ProfileSettingsScreen() {
   const router = useRouter();
-  const { userProfile, setUserProfile } = useApp();
+  const { userProfile, setUserProfile, creditInfo, activeLoans, applications } = useApp();
   const insets = useSafeAreaInsets();
 
   const [firstName, setFirstName] = useState(userProfile?.firstName || '');
@@ -61,7 +62,7 @@ export default function ProfileSettingsScreen() {
             <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
           </TouchableOpacity>
           <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>Profile Information</Text>
+            <Text style={styles.headerTitle}>Profile</Text>
           </View>
           <TouchableOpacity
             style={styles.saveButton}
@@ -74,22 +75,36 @@ export default function ProfileSettingsScreen() {
 
         <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
           <View style={styles.content}>
-            <View style={styles.avatarSection}>
-              <LinearGradient
-                colors={[colors.primary, colors.primaryDark]}
-                style={styles.avatar}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-              >
-                <Text style={styles.avatarText}>
-                  {firstName?.[0] || 'U'}{lastName?.[0] || ''}
-                </Text>
-              </LinearGradient>
-              <TouchableOpacity style={styles.changePhotoButton} activeOpacity={0.7}>
-                <Camera color={colors.primary} size={18} strokeWidth={2} />
-                <Text style={styles.changePhotoText}>Change Photo</Text>
-              </TouchableOpacity>
+            <Glass style={{ padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: EM.green, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: EM.ink, fontSize: 24, fontWeight: '800' }}>{(firstName?.[0] || 'U')}{(lastName?.[0] || '')}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: EM.text, fontSize: 20, fontWeight: '800' }}>{firstName || 'Member'} {lastName}</Text>
+                <Text style={{ color: EM.muted, fontSize: 12, marginTop: 2 }}>{email || 'Add an email'}</Text>
+                <View style={{ alignSelf: 'flex-start', marginTop: 8, backgroundColor: EM.accTint, borderColor: EM.accLine, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}>
+                  <Text style={{ color: '#9CF0BE', fontSize: 10.5, fontWeight: '700' }}>SAMPLE PROFILE</Text>
+                </View>
+              </View>
+            </Glass>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              {[['Score', String(creditInfo?.score ?? '—')], ['Offers', String(applications.length)], ['Loans', String(activeLoans.length)]].map(([label, value]) => (
+                <Glass key={label} style={{ flex: 1, padding: 11, alignItems: 'center' }}>
+                  <Text style={{ color: EM.muted, fontSize: 12 }}>{label}</Text>
+                  <Text style={{ color: EM.text, fontSize: 20, fontWeight: '800' }}>{value}</Text>
+                </Glass>
+              ))}
             </View>
+            <Text style={{ color: EM.text, fontSize: 17, fontWeight: '700', marginTop: 18, marginBottom: 10 }}>Account</Text>
+            <GlassRows>
+              <Row first icon={<IconTile><Wallet color={EM.glow} size={18} /></IconTile>} title="My loans" subtitle={`${activeLoans.length} active`} trailing={<Chevron />} onPress={() => router.push('/loan-categories' as never)} />
+              <Row icon={<IconTile><Star color={EM.glow} size={18} /></IconTile>} title="Plans" trailing={<Chevron />} onPress={() => router.push('/subscription' as never)} />
+              <Row icon={<IconTile><Users color={EM.glow} size={18} /></IconTile>} title="Referrals" trailing={<Chevron />} onPress={() => router.push('/referral' as never)} />
+              <Row icon={<IconTile><FileText color={EM.glow} size={18} /></IconTile>} title="Document vault" trailing={<Chevron />} onPress={() => router.push('/document-vault' as never)} />
+              <Row icon={<IconTile><HelpCircle color={EM.glow} size={18} /></IconTile>} title="Help & Support" trailing={<Chevron />} onPress={() => router.push('/settings/help' as never)} />
+              <Row icon={<IconTile><Settings color={EM.glow} size={18} /></IconTile>} title="Settings" trailing={<Chevron />} onPress={() => router.push('/settings' as never)} />
+            </GlassRows>
+            <Text style={{ color: EM.muted, fontSize: 11, letterSpacing: 1.4, fontWeight: '600', marginTop: 18, marginBottom: 8 }}>EDIT DETAILS</Text>
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>BASIC INFORMATION</Text>
@@ -185,9 +200,10 @@ export default function ProfileSettingsScreen() {
               </View>
             </View>
 
-            <View style={styles.bottomPadding} />
+            <View style={{ height: 120 }} />
           </View>
         </ScrollView>
+        <TabBar active="profile" />
       </View>
     </>
   );

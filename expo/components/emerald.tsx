@@ -223,7 +223,7 @@ const TABS = [
   { key: 'offers', label: 'Offers', icon: CreditCard, href: '/loan-offers?type=personal&amount=15000' },
   { key: 'credit', label: 'Credit', icon: Bell, href: '/credit-report' },
   { key: 'loans', label: 'Loans', icon: Wallet, href: '/loan-categories' },
-  { key: 'profile', label: 'Profile', icon: User, href: '/settings' },
+  { key: 'profile', label: 'Profile', icon: User, href: '/settings/profile' },
 ] as const;
 
 export function TabBar({ active }: { active: (typeof TABS)[number]['key'] }) {

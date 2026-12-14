@@ -58,7 +58,7 @@ export function PageHeader({
 }
 
 export function Eyebrow({ children }: { children: string }) {
-  return <Text style={{ color: EM.muted, fontSize: 11, letterSpacing: 1.4, fontWeight: '600', textTransform: 'uppercase' }}>{children}</Text>;
+  return <Text style={{ color: EM.muted, fontSize: 11, letterSpacing: 1.4, fontWeight: '600', textTransform: 'uppercase', marginTop: 14, marginBottom: 8, marginLeft: 2 }}>{children}</Text>;
 }
 
 export function SectionTitle({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) {
