@@ -1,19 +1,16 @@
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Animated } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Clock, CheckCircle, Sparkles, Bell, ArrowRightLeft } from 'lucide-react-native';
+import { ArrowRightLeft } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { generateLoanOffers } from '@/mocks/loanData';
 import { LoanOffer, LoanType } from '@/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import PaywallModal from '@/components/PaywallModal';
-import OfferExplanation from '@/components/OfferExplanation';
-import Mark from '@/components/Mark';
-import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
-import { MotionCard } from '@/components/ScreenEnter';
+import { EM, ScreenBackdrop, TabBar } from '@/components/emerald';
+import { Fine, OfferPanel, PageHeader } from '@/components/emeraldChrome';
 
 export default function LoanOffersScreen() {
   const router = useRouter();
@@ -22,7 +19,7 @@ export default function LoanOffersScreen() {
   const amount = params.amount ? Number(params.amount) : 50000;
   const insets = useSafeAreaInsets();
   
-  const { creditInfo, applyForLoan, isPremium } = useApp();
+  const { creditInfo, applyForLoan } = useApp();
   const [offers, setOffers] = useState<LoanOffer[]>([]);
   const [loading, setLoading] = useState(true);
   const [showPaywall, setShowPaywall] = useState(false);
@@ -56,13 +53,30 @@ export default function LoanOffersScreen() {
     }, 1500);
   }, [loanType, amount, creditInfo, fadeAnim, slideAnim]);
 
+  const openOffer = (offer: LoanOffer) => {
+    router.push({
+      pathname: '/offer-detail' as never,
+      params: {
+        id: offer.id,
+        name: offer.lender.name,
+        apr: String(offer.interestRate),
+        pay: String(offer.monthlyPayment),
+        term: String(offer.termMonths),
+        match: String(offer.approvalLikelihood),
+        amount: String(offer.amount),
+        total: String(offer.totalPayment),
+        time: offer.processingTime,
+        type: offer.loanType,
+        features: offer.features.slice(0, 3).join('|'),
+      },
+    } as never);
+  };
+
   const handleCompare = () => {
-    if (!isPremium) {
-      setShowPaywall(true);
-      return;
-    }
-    // Navigate to comparison logic (mock)
-    alert('Comparison feature unlocked!');
+    router.push({
+      pathname: '/compare-offers' as never,
+      params: { type: loanType || 'personal', amount: String(amount) },
+    } as never);
   };
 
   const handleApply = (offer: LoanOffer) => {
@@ -94,174 +108,61 @@ export default function LoanOffersScreen() {
     );
   }
 
+  const initials = (name: string) => name.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={[styles.container, { paddingTop: insets.top }]}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            activeOpacity={0.7}
-          >
-            <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
-          </TouchableOpacity>
-          <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>Your Offers</Text>
+      <ScreenBackdrop>
+        <View style={{ flex: 1, paddingTop: insets.top }}>
+          <View style={{ paddingHorizontal: 20 }}>
+            <PageHeader
+              title="Loan offers"
+              subtitle="Pre-qualified · no credit score impact"
+              onBack={() => router.back()}
+              right={
+                <TouchableOpacity onPress={handleCompare} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: EM.line }}>
+                  <ArrowRightLeft color={EM.text} size={18} />
+                </TouchableOpacity>
+              }
+            />
           </View>
-          <View style={styles.headerRight}>
-            <TouchableOpacity
-              style={styles.headerButton}
-              onPress={handleCompare}
-              activeOpacity={0.7}
-            >
-              <ArrowRightLeft color={colors.text} size={22} strokeWidth={2} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.headerButton}
-              onPress={() => router.push('/notifications' as any)}
-              activeOpacity={0.7}
-            >
-              <Bell color={colors.text} size={22} strokeWidth={2} />
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>5</Text>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}>
+            <View style={{ marginTop: 14, padding: 14, borderRadius: 24, borderWidth: 1, borderColor: EM.line, backgroundColor: 'rgba(255,255,255,0.045)', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View>
+                <Text style={{ color: EM.muted, fontSize: 11, letterSpacing: 1.4, fontWeight: '600' }}>LOAN AMOUNT</Text>
+                <Text style={{ color: EM.text, fontSize: 24, fontWeight: '800', marginTop: 2 }}>${amount.toLocaleString()} <Text style={{ fontSize: 13, color: EM.muted, fontWeight: '600' }}>· {loanType || 'personal'}</Text></Text>
               </View>
+              <View style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: EM.accTint, borderWidth: 1, borderColor: EM.accLine }}>
+                <Text style={{ color: EM.glow, fontSize: 20, fontWeight: '800' }}>{creditInfo?.score || 720}</Text>
+                <Text style={{ color: EM.muted, fontSize: 11 }}>Sample</Text>
+              </View>
+            </View>
+            {offers.map((offer, index) => (
+              <OfferPanel
+                key={offer.id}
+                name={offer.lender.name}
+                initials={initials(offer.lender.name)}
+                apr={`${offer.interestRate}%`}
+                monthly={`$${Math.round(offer.monthlyPayment).toLocaleString()}`}
+                term={`${offer.termMonths} mo`}
+                match={`${offer.approvalLikelihood}%`}
+                best={index === 0}
+                cta={index === 0 ? `Continue with ${offer.lender.name}` : 'View details'}
+                onPress={() => (index === 0 ? handleApply(offer) : openOffer(offer))}
+              />
+            ))}
+            <TouchableOpacity onPress={() => router.push('/application/document-scan' as never)}>
+              <Text style={{ color: EM.glow, marginTop: 14, fontWeight: '600' }}>Scan a document into the application</Text>
             </TouchableOpacity>
-          </View>
+            <TouchableOpacity onPress={() => router.push('/referral' as never)}>
+              <Text style={{ color: EM.glow, marginTop: 8, fontWeight: '600' }}>Ask a marketplace to contact you</Text>
+            </TouchableOpacity>
+            <Fine>{DEMO_COPY.offers}</Fine>
+          </ScrollView>
         </View>
-
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false} bounces={true}>
-          <Animated.View 
-            style={[
-              styles.content,
-              {
-                opacity: fadeAnim,
-                transform: [{ translateY: slideAnim }],
-              },
-            ]}
-          >
-            <View style={styles.resultHeader}>
-              <Text style={styles.title}>{offers.length} sample offers</Text>
-              <Text style={styles.description}>
-                Sorted by sample APR
-              </Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Scan a document into this application"
-                onPress={() => router.push('/application/document-scan' as never)}
-              >
-                <Text style={styles.description}>Scan a document into the application</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Ask a lending marketplace to contact you"
-                onPress={() => router.push('/referral' as never)}
-              >
-                <Text style={styles.description}>Ask a marketplace to contact you</Text>
-              </TouchableOpacity>
-            </View>
-            <DemoNotice message={DEMO_COPY.offers} />
-
-            <View style={styles.offersList}>
-              {offers.map((offer, index) => (
-                <MotionCard key={offer.id} index={index} style={styles.offerCard}>
-                  {index === 0 && (
-                    <LinearGradient
-                      colors={[colors.primaryLight, colors.primary]}
-                      style={styles.bestMatchBadge}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
-                    >
-                      <Sparkles color={colors.white} size={12} strokeWidth={2.5} />
-                      <Text style={styles.bestMatchText}>SAMPLE MATCH</Text>
-                    </LinearGradient>
-                  )}
-                  
-                  <View style={styles.offerHeader}>
-                    <View style={styles.lenderInfo}>
-                      <Mark name={offer.lender.name} size={52} />
-                      <View>
-                        <Text style={styles.lenderName}>{offer.lender.name}</Text>
-                        <View style={styles.approvalBadge}>
-                          <View style={[styles.approvalDot, { backgroundColor: colors.success }]} />
-                          <Text style={styles.approvalText}>Illustrative match {offer.approvalLikelihood}%</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-
-                  <View style={styles.rateSection}>
-                    <View style={styles.rateContainer}>
-                      <Text style={styles.rate}>{offer.interestRate}%</Text>
-                      <Text style={styles.rateLabel}>APR</Text>
-                    </View>
-                    <View style={styles.monthlySummary}>
-                      <Text style={styles.monthlySummaryLabel}>Monthly</Text>
-                      <Text style={styles.monthlySummaryValue}>
-                        ${offer.monthlyPayment.toLocaleString()}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.offerDetails}>
-                    <DetailRow
-                      label="Loan Term"
-                      value={`${offer.termMonths} months`}
-                    />
-                    <DetailRow
-                      label="Total Payment"
-                      value={`$${offer.totalPayment.toLocaleString()}`}
-                    />
-                  </View>
-
-                  <OfferExplanation
-                    offer={offer}
-                    creditScore={creditInfo?.score || 720}
-                  />
-
-                  <View style={styles.features}>
-                    {offer.features.slice(0, 3).map((feature, idx) => (
-                      <View key={idx} style={styles.feature}>
-                        <CheckCircle color={colors.success} size={16} strokeWidth={2} />
-                        <Text style={styles.featureText}>{feature}</Text>
-                      </View>
-                    ))}
-                  </View>
-
-                  <View style={styles.processingTime}>
-                    <Clock color={colors.textTertiary} size={14} strokeWidth={2} />
-                    <Text style={styles.processingText}>
-                      {offer.processingTime}
-                    </Text>
-                  </View>
-
-                  <TouchableOpacity
-                    style={styles.applyButton}
-                    onPress={() => handleApply(offer)}
-                    activeOpacity={0.85}
-                  >
-                    {index === 0 ? (
-                      <LinearGradient
-                        colors={[colors.primary, colors.primaryDark]}
-                        style={styles.applyButtonGradient}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
-                      >
-                        <Text style={styles.applyButtonTextPrimary}>Continue with sample</Text>
-                      </LinearGradient>
-                    ) : (
-                      <View style={styles.applyButtonSecondary}>
-                        <Text style={styles.applyButtonText}>Continue with sample</Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                </MotionCard>
-              ))}
-            </View>
-            <View style={{ height: 40 }} />
-          </Animated.View>
-        </ScrollView>
-      </View>
+        <TabBar active="offers" />
+      </ScreenBackdrop>
       <PaywallModal
         visible={showPaywall}
         onClose={() => setShowPaywall(false)}
@@ -271,6 +172,7 @@ export default function LoanOffersScreen() {
     </>
   );
 }
+
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (

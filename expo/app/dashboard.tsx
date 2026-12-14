@@ -168,7 +168,29 @@ export default function DashboardScreen() {
         onViewAll={() => router.push('/loan-offers?type=personal&amount=15000' as never)}
         onNotifications={() => router.push('/notifications' as never)}
         onSettings={() => router.push('/settings' as never)}
-        onOffer={() => router.push('/loan-offers?type=personal&amount=15000' as never)}
+        onOffer={(id) => {
+          const offer = suggestedOffers.find((item) => item.id === id);
+          if (!offer) {
+            router.push('/loan-offers?type=personal&amount=15000' as never);
+            return;
+          }
+          router.push({
+            pathname: '/offer-detail' as never,
+            params: {
+              id: offer.id,
+              name: offer.lender.name,
+              apr: String(offer.interestRate),
+              pay: String(offer.monthlyPayment),
+              term: String(offer.termMonths),
+              match: String(offer.approvalLikelihood),
+              amount: String(offer.amount),
+              total: String(offer.totalPayment),
+              time: offer.processingTime,
+              type: offer.loanType,
+              features: offer.features.slice(0, 3).join('|'),
+            },
+          } as never);
+        }}
       />
       <ReviewPrompt
         visible={showReviewPrompt}
