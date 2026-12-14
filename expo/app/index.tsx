@@ -101,6 +101,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 2,
   },
   pulseOuter: {
     position: 'absolute',
