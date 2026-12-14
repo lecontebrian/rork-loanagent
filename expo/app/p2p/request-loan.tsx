@@ -242,7 +242,7 @@ export default function RequestP2PLoanScreen() {
               activeOpacity={0.85}
             >
               <LinearGradient
-                colors={isValid && !isSubmitting ? ['#FF9500', '#FF6B35'] : [colors.surfaceTertiary, colors.surfaceTertiary]}
+                colors={isValid && !isSubmitting ? [colors.primaryLight, colors.primary] : [colors.surfaceTertiary, colors.surfaceTertiary]}
                 style={styles.submitButtonGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}

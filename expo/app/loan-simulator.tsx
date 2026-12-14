@@ -393,7 +393,7 @@ export default function LoanSimulatorScreen() {
             {(handleAction) => (
               <TouchableOpacity style={styles.simulateButton} onPress={handleAction} activeOpacity={0.85}>
                 <LinearGradient
-                  colors={['#0A84FF', '#5E5CE6']}
+                  colors={[colors.primary, colors.primaryDark]}
                   style={styles.simulateButtonGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
@@ -413,10 +413,10 @@ export default function LoanSimulatorScreen() {
                 <LinearGradient
                   colors={
                     result.approvalLikelihood >= 75
-                      ? ['#30D158', '#28B349']
+                      ? [colors.primary, colors.primaryDark]
                       : result.approvalLikelihood >= 50
-                      ? ['#FF9500', '#FF6B00']
-                      : ['#FF375F', '#FF1744']
+                      ? [colors.primaryLight, colors.primary]
+                      : [colors.primary, colors.primaryDark]
                   }
                   style={styles.resultGradient}
                   start={{ x: 0, y: 0 }}

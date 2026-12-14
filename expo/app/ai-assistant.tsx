@@ -209,7 +209,7 @@ export default function AIAssistantScreen() {
             <>
               <Animated.View style={[styles.welcomeCard, { opacity: fadeAnim }]}>
                 <LinearGradient
-                  colors={['#BF5AF2', '#8A2BE2']}
+                  colors={[colors.primary, colors.primaryDark]}
                   style={styles.welcomeGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}

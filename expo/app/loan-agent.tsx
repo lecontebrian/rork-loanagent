@@ -247,7 +247,7 @@ export default function LoanAgentScreen() {
           </View>
           <View style={styles.headerBadge}>
             <LinearGradient
-              colors={['#0A84FF', '#5E5CE6']}
+              colors={[colors.primary, colors.primaryDark]}
               style={styles.headerBadgeGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -329,7 +329,7 @@ export default function LoanAgentScreen() {
                       colors={
                         running
                           ? [colors.textTertiary, colors.textTertiary]
-                          : ['#0A84FF', '#30D158']
+                          : [colors.primary, colors.primaryLight]
                       }
                       style={styles.runButtonGradient}
                       start={{ x: 0, y: 0 }}

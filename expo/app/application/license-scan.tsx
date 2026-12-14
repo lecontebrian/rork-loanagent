@@ -181,7 +181,7 @@ export default function LicenseScanScreen() {
                   activeOpacity={0.8}
                 >
                   <LinearGradient
-                    colors={['#0A84FF', '#5E5CE6']}
+                    colors={[colors.primary, colors.primaryDark]}
                     style={styles.captureButtonGradient}
                   >
                     <Camera color={colors.white} size={28} strokeWidth={2} />
@@ -282,7 +282,7 @@ export default function LicenseScanScreen() {
                 activeOpacity={0.85}
               >
                 <LinearGradient
-                  colors={['#0A84FF', '#5E5CE6']}
+                  colors={[colors.primary, colors.primaryDark]}
                   style={styles.scanButtonGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
@@ -314,7 +314,7 @@ export default function LicenseScanScreen() {
                 activeOpacity={0.85}
               >
                 <LinearGradient
-                  colors={['#30D158', '#28B349']}
+                  colors={[colors.primary, colors.primaryDark]}
                   style={styles.continueButtonGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}

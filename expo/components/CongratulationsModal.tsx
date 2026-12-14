@@ -11,6 +11,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { CheckCircle, Sparkles } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
+import colors from '@/constants/colors';
 
 const { width, height } = Dimensions.get('window');
 
@@ -174,7 +175,7 @@ export default function CongratulationsModal({
           >
             <View style={styles.iconBackground}>
               <LinearGradient
-                colors={['#30D158', '#28B349']}
+                colors={[colors.primary, colors.primaryDark]}
                 style={styles.iconGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -207,7 +208,7 @@ export default function CongratulationsModal({
               activeOpacity={0.85}
             >
               <LinearGradient
-                colors={['#6366F1', '#8B5CF6']}
+                colors={[colors.primary, colors.primaryDark]}
                 style={styles.buttonGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}

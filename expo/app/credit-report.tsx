@@ -6,7 +6,7 @@ import { useApp } from '@/contexts/AppContext';
 import { useProduct } from '@/contexts/ProductContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DemoNotice from '@/components/DemoNotice';
-import ScoreRing from '@/components/ScoreRing';
+import { EmeraldRing, Glass, ScreenBackdrop, TabBar } from '@/components/emerald';
 import { DEMO_COPY } from '@/lib/serviceMode';
 
 export default function CreditReportScreen() {
@@ -19,7 +19,8 @@ export default function CreditReportScreen() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={[styles.container, { paddingTop: insets.top }]}>
+      <ScreenBackdrop>
+      <View style={[styles.container, { paddingTop: insets.top, backgroundColor: 'transparent' }]}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.7}>
             <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
@@ -46,7 +47,7 @@ export default function CreditReportScreen() {
             <>
               <View style={styles.scoreCard}>
                 <Text style={styles.scoreLabel}>{userProfile?.firstName || 'Your'} score</Text>
-                <ScoreRing score={creditInfo.score} size={168} />
+                <EmeraldRing score={creditInfo.score} size={210} />
                 <Text style={styles.scoreMeta}>{creditInfo.rating.toUpperCase()} · Updated {new Date(creditInfo.lastUpdated).toLocaleDateString()}</Text>
               </View>
               <Text style={styles.section}>Factors</Text>
@@ -84,6 +85,8 @@ export default function CreditReportScreen() {
           )}
         </ScrollView>
       </View>
+      <TabBar active="credit" />
+      </ScreenBackdrop>
     </>
   );
 }

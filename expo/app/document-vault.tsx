@@ -178,7 +178,7 @@ export default function DocumentVaultScreen() {
         >
           <Animated.View style={[styles.storageCard, { opacity: fadeAnim }]}>
             <LinearGradient
-              colors={['#5856D6', '#7C3AED']}
+              colors={[colors.primary, colors.primaryDark]}
               style={styles.storageGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}

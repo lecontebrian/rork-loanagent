@@ -207,7 +207,7 @@ export default function QuestionnaireScreen() {
                 { width: `${((currentStepIndex + 1) / steps.length) * 100}%` }
               ]}>
                 <LinearGradient
-                  colors={['#0A84FF', '#5E5CE6']}
+                  colors={[colors.primary, colors.primaryDark]}
                   style={styles.progressGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
@@ -275,7 +275,7 @@ export default function QuestionnaireScreen() {
               activeOpacity={0.85}
             >
               <LinearGradient
-                colors={isStepValid() ? ['#0A84FF', '#5E5CE6'] : [colors.textTertiary, colors.textTertiary]}
+                colors={isStepValid() ? [colors.primary, colors.primaryDark] : [colors.textTertiary, colors.textTertiary]}
                 style={styles.continueButtonGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}

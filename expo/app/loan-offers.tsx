@@ -167,7 +167,7 @@ export default function LoanOffersScreen() {
                 <MotionCard key={offer.id} index={index} style={styles.offerCard}>
                   {index === 0 && (
                     <LinearGradient
-                      colors={['#FF9F0A', '#FF6D00']}
+                      colors={[colors.primaryLight, colors.primary]}
                       style={styles.bestMatchBadge}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
@@ -242,7 +242,7 @@ export default function LoanOffersScreen() {
                   >
                     {index === 0 ? (
                       <LinearGradient
-                        colors={['#0A84FF', '#5E5CE6']}
+                        colors={[colors.primary, colors.primaryDark]}
                         style={styles.applyButtonGradient}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   notificationBadgeText: {
     fontSize: 10,
     fontWeight: '700' as const,
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.1,
   },
   headerTitleContainer: {
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   bestMatchText: {
     fontSize: 11,
     fontWeight: '800' as const,
-    color: colors.white,
+    color: colors.black,
     letterSpacing: 0.8,
   },
   offerHeader: {
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   approvalText: {
     fontSize: 14,
     fontWeight: '600' as const,
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.2,
   },
   rateSection: {
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
   rate: {
     fontSize: 48,
     fontWeight: '800' as const,
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -1.5,
   },
   rateLabel: {
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   applyButtonTextPrimary: {
     fontSize: 17,
     fontWeight: '600' as const,
-    color: colors.white,
+    color: colors.black,
     letterSpacing: -0.3,
   },
   applyButtonText: {

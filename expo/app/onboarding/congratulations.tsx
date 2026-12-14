@@ -46,7 +46,7 @@ export default function CongratulationsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <LinearGradient
-        colors={['#0A84FF', '#5E5CE6', '#AF52DE']}
+        colors={[colors.primary, colors.primaryDark, colors.primaryLight]}
         style={StyleSheet.absoluteFill}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}

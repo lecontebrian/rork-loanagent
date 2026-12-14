@@ -34,7 +34,7 @@ export default function FeaturesMenuScreen() {
       title: 'AI Financial Coach',
       description: 'Get personalized financial advice 24/7',
       icon: Brain,
-      gradient: ['#FF9500', '#FF6B00'],
+      gradient: [colors.primaryLight, colors.primary],
       route: '/financial-coach',
     },
     {
@@ -42,7 +42,7 @@ export default function FeaturesMenuScreen() {
       title: 'P2P Lending',
       description: 'Invest in loans and earn returns',
       icon: Users,
-      gradient: ['#5E5CE6', '#BF5AF2'],
+      gradient: [colors.primary, colors.primaryDark],
       route: '/p2p-marketplace',
     },
     {
@@ -50,7 +50,7 @@ export default function FeaturesMenuScreen() {
       title: 'Budget Tracker',
       description: 'Track expenses and manage your budget',
       icon: Wallet,
-      gradient: ['#30D158', '#28B349'],
+      gradient: [colors.primary, colors.primaryDark],
       route: '/budget-tracker',
     },
     {
@@ -58,7 +58,7 @@ export default function FeaturesMenuScreen() {
       title: 'Loan Simulator',
       description: 'Simulate what-if scenarios for loans',
       icon: Calculator,
-      gradient: ['#0A84FF', '#0066D6'],
+      gradient: [colors.primary, colors.primaryDark],
       route: '/loan-simulator',
     },
     {
@@ -66,7 +66,7 @@ export default function FeaturesMenuScreen() {
       title: 'Credit Builder',
       description: 'Improve and repair your credit score',
       icon: TrendingUp,
-      gradient: ['#FF375F', '#FF1744'],
+      gradient: [colors.primary, colors.primaryDark],
       route: '/credit-builder',
     },
     {
@@ -74,7 +74,7 @@ export default function FeaturesMenuScreen() {
       title: 'Document Vault',
       description: 'Securely store your financial documents',
       icon: FolderLock,
-      gradient: ['#5856D6', '#7C3AED'],
+      gradient: [colors.primary, colors.primaryDark],
       route: '/document-vault',
     },
     {
@@ -82,7 +82,7 @@ export default function FeaturesMenuScreen() {
       title: 'Local Lenders',
       description: 'Find credit unions and local lenders',
       icon: MapPin,
-      gradient: ['#32ADE6', '#0891B2'],
+      gradient: [colors.primary, colors.primaryLight],
       route: '/local-lenders',
     },
     {
@@ -90,7 +90,7 @@ export default function FeaturesMenuScreen() {
       title: 'Credit Disputes',
       description: 'File and track credit bureau disputes',
       icon: AlertTriangle,
-      gradient: ['#FF9F0A', '#FF6D00'],
+      gradient: [colors.primaryLight, colors.primary],
       route: '/credit-disputes',
     },
     {
@@ -98,7 +98,7 @@ export default function FeaturesMenuScreen() {
       title: 'AI Assistant',
       description: 'Voice and text-based financial assistant',
       icon: MessageSquare,
-      gradient: ['#BF5AF2', '#8A2BE2'],
+      gradient: [colors.primary, colors.primaryDark],
       route: '/ai-assistant',
     },
     {
@@ -106,7 +106,7 @@ export default function FeaturesMenuScreen() {
       title: 'Loan Agent',
       description: 'Multi-agent underwriting & risk analysis',
       icon: Bot,
-      gradient: ['#0A84FF', '#30D158'],
+      gradient: [colors.primary, colors.primaryLight],
       route: '/loan-agent',
     },
   ];

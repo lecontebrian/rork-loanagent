@@ -17,6 +17,11 @@ module.exports = function loanAgentThemePlugin(babel) {
   const brand = new Set([
     '#6366F1', '#4F46E5', '#818CF8', '#4338CA', '#10B981', '#19C534', '#30D158', '#22C55E',
     '#15803D', '#00D66F', '#00B85D', '#3DD657', '#28B349', '#15A82B',
+    '#0A84FF', '#1D9BF0', '#0D7AC7', '#0066D6', '#5E5CE6', '#8B5CF6', '#A78BFA', '#6D4FE0',
+    '#BF5AF2', '#9B59B6', '#8A2BE2', '#5856D6', '#7C3AED', '#AF52DE', '#EC4899', '#F43F5E',
+    '#FF9F0A', '#FF6D00', '#FF9500', '#FF6B00', '#FF6B35', '#F59E0B', '#D97706', '#F97316',
+    '#FFD400', '#E6BE00', '#FFB347', '#FF6B5A', '#32ADE6', '#0891B2', '#FF375F', '#FF453A',
+    '#E74C3C', '#FF6B5A',
   ]);
   const tint = new Set(['#EEF2FF', '#E0E7FF', '#F0FDF4', '#ECFDF5', '#E7F9F0', '#DCFCE7', '#EEF2FF']);
   const borderHex = new Set(['#E2E8F0', '#CBD5E1', '#2F3336', '#D7DDE3', '#E8EDF1', '#E5E7EB']);
@@ -306,7 +311,7 @@ module.exports = function loanAgentThemePlugin(babel) {
           JSXAttribute(attrPath) {
             const attrName = attrPath.node.name;
             if (!attrName || attrName.type !== 'JSXIdentifier') return;
-            if (attrName.name !== 'color' && attrName.name !== 'stroke') return;
+            if (attrName.name !== 'color' && attrName.name !== 'stroke' && attrName.name !== 'fill') return;
             const raw = attrPath.node.value;
             let hex = null;
             let expression = null;

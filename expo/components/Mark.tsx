@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-const FILLS = ['#24362C', '#1E3348', '#3A3228', '#2C3140', '#2A3330', '#34303A'];
+const FILLS = ['#141816', '#1A1C1A', '#121614', '#181A18'];
 
 function hashName(name: string) {
   let hash = 0;

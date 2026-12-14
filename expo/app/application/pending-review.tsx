@@ -103,7 +103,7 @@ export default function PendingReviewScreen() {
               ]}
             >
               <LinearGradient
-                colors={['#F59E0B', '#D97706']}
+                colors={[colors.primaryLight, colors.primary]}
                 style={styles.iconGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -208,7 +208,7 @@ export default function PendingReviewScreen() {
             activeOpacity={0.85}
           >
             <LinearGradient
-              colors={['#0A84FF', '#5E5CE6']}
+              colors={[colors.primary, colors.primaryDark]}
               style={styles.dashboardButtonGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}

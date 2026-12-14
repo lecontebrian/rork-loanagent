@@ -48,11 +48,11 @@ const toneColors: Record<IconTone, string> = {
 };
 
 const toneBackgrounds: Record<IconTone, string> = {
-  primary: 'rgba(25, 197, 52, 0.13)',
-  secondary: 'rgba(29, 155, 240, 0.13)',
-  success: 'rgba(25, 197, 52, 0.13)',
-  warning: 'rgba(255, 212, 0, 0.15)',
-  danger: 'rgba(244, 33, 46, 0.13)',
+  primary: 'rgba(0, 166, 81, 0.16)',
+  secondary: 'rgba(43, 224, 122, 0.14)',
+  success: 'rgba(0, 166, 81, 0.16)',
+  warning: 'rgba(43, 224, 122, 0.14)',
+  danger: 'rgba(255, 92, 108, 0.16)',
   neutral: 'rgba(231, 233, 234, 0.08)',
   white: 'rgba(255, 255, 255, 0.18)',
 };

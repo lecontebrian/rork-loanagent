@@ -144,7 +144,7 @@ export default function ApplicationSummaryScreen() {
           >
             <View style={styles.successBanner}>
               <LinearGradient
-                colors={['#30D158', '#28B349']}
+                colors={[colors.primary, colors.primaryDark]}
                 style={styles.successGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
@@ -208,7 +208,7 @@ export default function ApplicationSummaryScreen() {
               activeOpacity={0.85}
             >
               <LinearGradient
-                colors={['#0A84FF', '#30D158']}
+                colors={[colors.primary, colors.primaryLight]}
                 style={styles.agentGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
@@ -258,7 +258,7 @@ export default function ApplicationSummaryScreen() {
             activeOpacity={0.85}
           >
             <LinearGradient
-              colors={submitting ? [colors.textTertiary, colors.textTertiary] : ['#0A84FF', '#5E5CE6']}
+              colors={submitting ? [colors.textTertiary, colors.textTertiary] : [colors.primary, colors.primaryDark]}
               style={styles.submitButtonGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}

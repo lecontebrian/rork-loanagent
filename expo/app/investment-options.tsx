@@ -242,7 +242,7 @@ export default function InvestmentOptionsScreen() {
           <DemoNotice message={DEMO_COPY.invest} />
           <Animated.View style={[styles.heroCard, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
             <LinearGradient
-              colors={['#00D66F', '#1D9BF0']}
+              colors={[colors.primary, colors.primaryLight]}
               style={styles.heroGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -434,7 +434,7 @@ export default function InvestmentOptionsScreen() {
                 activeOpacity={0.8}
               >
                 <LinearGradient
-                  colors={['#00D66F', '#00B85D']}
+                  colors={[colors.primary, colors.primaryDark]}
                   style={styles.continueButtonGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}

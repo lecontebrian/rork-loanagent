@@ -190,7 +190,7 @@ export default function SignatureScreen() {
             activeOpacity={0.85}
           >
             <LinearGradient
-              colors={hasSignature ? ['#30D158', '#28B349'] : [colors.textTertiary, colors.textTertiary]}
+              colors={hasSignature ? [colors.primary, colors.primaryDark] : [colors.textTertiary, colors.textTertiary]}
               style={styles.submitButtonGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}

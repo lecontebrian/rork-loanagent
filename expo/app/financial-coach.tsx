@@ -173,7 +173,7 @@ export default function FinancialCoachScreen() {
 
         <Animated.View style={[styles.coachBanner, { opacity: fadeAnim }]}>
           <LinearGradient
-            colors={['#FF9500', '#FF6B00']}
+            colors={[colors.primaryLight, colors.primary]}
             style={styles.coachBannerGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}

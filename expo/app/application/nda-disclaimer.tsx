@@ -228,7 +228,7 @@ export default function NDADisclaimerScreen() {
               activeOpacity={0.85}
             >
               <LinearGradient
-                colors={agreed ? ['#0A84FF', '#5E5CE6'] : [colors.textTertiary, colors.textTertiary]}
+                colors={agreed ? [colors.primary, colors.primaryDark] : [colors.textTertiary, colors.textTertiary]}
                 style={styles.continueButtonGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}

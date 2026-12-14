@@ -76,7 +76,7 @@ export default function ProfileSettingsScreen() {
           <View style={styles.content}>
             <View style={styles.avatarSection}>
               <LinearGradient
-                colors={['#0A84FF', '#5E5CE6']}
+                colors={[colors.primary, colors.primaryDark]}
                 style={styles.avatar}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 48,
     fontWeight: '700' as const,
-    color: colors.white,
+    color: colors.black,
     letterSpacing: -1,
   },
   changePhotoButton: {

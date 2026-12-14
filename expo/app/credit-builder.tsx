@@ -182,7 +182,7 @@ export default function CreditBuilderScreen() {
           <DemoNotice message={DEMO_COPY.score} />
           <Animated.View style={[styles.scoreCard, { opacity: fadeAnim }]}>
             <LinearGradient
-              colors={['#FF375F', '#FF1744']}
+              colors={[colors.primary, colors.primaryDark]}
               style={styles.scoreGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -324,7 +324,7 @@ export default function CreditBuilderScreen() {
             activeOpacity={0.85}
           >
             <LinearGradient
-              colors={['#5E5CE6', '#BF5AF2']}
+              colors={[colors.primary, colors.primaryDark]}
               style={styles.disputeButtonGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}

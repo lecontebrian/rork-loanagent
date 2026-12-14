@@ -153,7 +153,7 @@ export default function BudgetTrackerScreen() {
         >
           <Animated.View style={[styles.summaryCard, { opacity: fadeAnim }]}>
             <LinearGradient
-              colors={['#30D158', '#28B349']}
+              colors={[colors.primary, colors.primaryDark]}
               style={styles.summaryGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
