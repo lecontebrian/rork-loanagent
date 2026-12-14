@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { UserProfile, CreditInfo, LoanApplication, ActiveLoan, LoanOffer } from '@/types';
 import { lenders } from '@/mocks/loanData';
+import { pullWorkspace, pushWorkspace } from '@/lib/supabaseSync';
 
 export type SubscriptionTier = 'basic' | 'plus' | 'pro';
 
@@ -157,6 +158,25 @@ export const [AppProvider, useApp] = createContextHook((): AppState => {
       console.error('Failed to load app state:', error);
       await AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
       setActiveLoans(getSampleActiveLoans());
+    }
+    try {
+      const remote = await pullWorkspace();
+      if (remote) {
+        setUserProfileState((remote.userProfile as UserProfile) || null);
+        setCreditInfoState((remote.creditInfo as CreditInfo) || null);
+        setApplications(Array.isArray(remote.applications) ? remote.applications as LoanApplication[] : []);
+        setActiveLoans(Array.isArray(remote.activeLoans) && remote.activeLoans.length > 0 ? remote.activeLoans as ActiveLoan[] : getSampleActiveLoans());
+        setIsOnboarded(remote.isOnboarded === true);
+        const validTiers = ['basic', 'plus', 'pro'];
+        setSubscriptionTier(validTiers.includes(remote.subscriptionTier as string) ? remote.subscriptionTier as SubscriptionTier : 'basic');
+        setTokens(typeof remote.tokens === 'number' ? remote.tokens : 5);
+        setIsPremium(remote.isPremium === true);
+        setHasConnectedBank(remote.hasConnectedBank === true);
+        setHasConnectedExperian(remote.hasConnectedExperian === true);
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+      }
+    } catch (error) {
+      console.error('Failed to pull workspace:', error);
     } finally {
       setIsLoading(false);
     }
@@ -183,6 +203,9 @@ export const [AppProvider, useApp] = createContextHook((): AppState => {
       
       if (typeof jsonString === 'string' && jsonString.startsWith('{')) {
         await AsyncStorage.setItem(STORAGE_KEY, jsonString);
+        void pushWorkspace(newState).catch((error) => {
+          console.error('Failed to sync workspace:', error);
+        });
       }
     } catch (error) {
       console.error('Failed to save app state:', error);

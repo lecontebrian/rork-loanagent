@@ -12,6 +12,7 @@ import FormModal, { ModalButton } from '@/components/FormModal';
 import { LoanSimulationInput, LoanSimulationResult, LoanType } from '@/types';
 import TokenGate from '@/components/TokenGate';
 import TokenDisplay from '@/components/TokenDisplay';
+import { oddsImprovements } from '@/lib/offerCopy';
 
 export default function LoanSimulatorScreen() {
   const router = useRouter();
@@ -421,7 +422,7 @@ export default function LoanSimulatorScreen() {
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                 >
-                  <Text style={styles.resultLabel}>Approval Likelihood</Text>
+                  <Text style={styles.resultLabel}>Illustrative odds</Text>
                   <Text style={styles.resultValue}>{result.approvalLikelihood}%</Text>
                   <View style={styles.resultProgressBar}>
                     <View style={[styles.resultProgressFill, { width: `${result.approvalLikelihood}%` }]} />
@@ -461,6 +462,21 @@ export default function LoanSimulatorScreen() {
                     ]}
                   />
                 </View>
+              </View>
+
+              <View style={styles.recommendationsCard}>
+                <View style={styles.recommendationsHeader}>
+                  <Lightbulb color={colors.warning} size={20} strokeWidth={2.5} />
+                  <Text style={styles.recommendationsTitle}>What would improve these odds</Text>
+                </View>
+                {oddsImprovements({
+                  creditScore: inputs.creditScore,
+                  loanAmount: inputs.loanAmount,
+                  monthlyPayment: result.monthlyPayment,
+                  monthlyIncome: inputs.income / 12,
+                }).map((tip) => (
+                  <Text key={tip} style={styles.recommendationText}>{tip}</Text>
+                ))}
               </View>
 
               {result.recommendations.length > 0 && (

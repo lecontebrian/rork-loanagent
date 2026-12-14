@@ -4,6 +4,7 @@ import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, DollarSign, Building2, CheckCircle, Shield, CreditCard, Landmark, ChevronRight, Zap, Lock } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import NotTheLenderNotice from '@/components/NotTheLenderNotice';
 import { useApp } from '@/contexts/AppContext';
 import { UserProfile, CreditInfo } from '@/types';
 import * as Haptics from 'expo-haptics';
@@ -11,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 export default function ProfileSetupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [lenderCleared, setLenderCleared] = useState(false);
   const { setUserProfile, setCreditInfo, connectBank } = useApp();
   const params = useLocalSearchParams();
 
@@ -192,6 +194,15 @@ export default function ProfileSetupScreen() {
   };
 
   const canContinue = formData.annualIncome && experianConnected && bankConnected;
+
+  if (!lenderCleared) {
+    return (
+      <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <NotTheLenderNotice onAcknowledge={() => setLenderCleared(true)} />
+      </View>
+    );
+  }
 
   return (
     <>

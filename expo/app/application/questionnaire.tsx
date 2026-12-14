@@ -8,6 +8,8 @@ import colors from '@/constants/colors';
 import { EmploymentInfo, FinancialInfo, PersonalReferences } from '@/types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import NotTheLenderNotice from '@/components/NotTheLenderNotice';
+import { readPendingScan } from '@/lib/pendingScan';
 
 type StepId = 'employment' | 'financial' | 'references';
 
@@ -29,6 +31,7 @@ export default function QuestionnaireScreen() {
   const insets = useSafeAreaInsets();
   
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [lenderCleared, setLenderCleared] = useState(false);
   const [employmentInfo, setEmploymentInfo] = useState<Partial<EmploymentInfo>>({
     employmentType: 'full-time',
   });
@@ -62,6 +65,16 @@ export default function QuestionnaireScreen() {
   ];
 
   const currentStep = steps[currentStepIndex];
+
+  useEffect(() => {
+    readPendingScan().then((scan) => {
+      if (!scan || scan.grossAnnualIncome <= 0) return;
+      setFinancialInfo((current) => ({
+        ...current,
+        monthlyIncome: Math.round(scan.grossAnnualIncome / 12),
+      }));
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     Animated.parallel([
@@ -146,7 +159,7 @@ export default function QuestionnaireScreen() {
         return financialInfo.monthlyIncome && 
                financialInfo.monthlyExpenses &&
                financialInfo.socialSecurityNumber &&
-               financialInfo.socialSecurityNumber.length === 11; // XXX-XX-XXXX is 11 chars
+               financialInfo.socialSecurityNumber.length === 4;
       case 'references':
         return references.reference1Name && 
                references.reference1Phone && 
@@ -155,6 +168,15 @@ export default function QuestionnaireScreen() {
         return false;
     }
   };
+
+  if (!lenderCleared) {
+    return (
+      <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <NotTheLenderNotice onAcknowledge={() => setLenderCleared(true)} />
+      </View>
+    );
+  }
 
   return (
     <>
@@ -434,34 +456,25 @@ function FinancialForm({
         <Text style={styles.sectionTitle}>Identity Verification</Text>
         
         <View style={styles.field}>
-          <Text style={styles.fieldLabel}>Social Security Number *</Text>
+          <Text style={styles.fieldLabel}>Last 4 of SSN *</Text>
           <View style={styles.inputWithIcon}>
             <ShieldCheck color={colors.textSecondary} size={20} strokeWidth={2} />
             <TextInput
+              accessibilityLabel="Last four digits of Social Security number"
               style={[styles.input, styles.inputWithIconInput]}
               value={data.socialSecurityNumber || ''}
               onChangeText={(text) => {
-                 // Format as XXX-XX-XXXX
-                 const cleaned = text.replace(/\D/g, '');
-                 let formatted = cleaned;
-                 if (cleaned.length > 3) {
-                   formatted = cleaned.slice(0, 3) + '-' + cleaned.slice(3);
-                 }
-                 if (cleaned.length > 5) {
-                   formatted = formatted.slice(0, 7) + '-' + cleaned.slice(5, 9);
-                 }
-                 if (cleaned.length > 9) return;
-                 
-                 onChange({ ...data, socialSecurityNumber: formatted });
+                 const cleaned = text.replace(/\D/g, '').slice(0, 4);
+                 onChange({ ...data, socialSecurityNumber: cleaned });
               }}
-              placeholder="XXX-XX-XXXX"
+              placeholder="1234"
               keyboardType="numeric"
               secureTextEntry
               placeholderTextColor={colors.textTertiary}
             />
           </View>
           <Text style={styles.helperText}>
-            We use 256-bit encryption to protect your data. Your SSN is only used for identity verification and credit checks.
+            Only the last 4 digits are stored on this device. Loan Agent does not run a credit check.
           </Text>
         </View>
       </View>

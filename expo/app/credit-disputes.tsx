@@ -6,6 +6,8 @@ import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { DEMO_COPY } from '@/lib/serviceMode';
+import FeatureUnavailable from '@/components/FeatureUnavailable';
+import { featureFlags } from '@/lib/features';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
@@ -68,7 +70,7 @@ const TESTIMONIALS = [
   },
 ];
 
-export default function CreditDisputesScreen() {
+function CreditDisputesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
@@ -794,3 +796,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
 });
+
+export default function CreditDisputesGate() {
+  if (!featureFlags.creditRepair) {
+    return <FeatureUnavailable title="Credit repair" envName="EXPO_PUBLIC_FEATURE_CREDIT_REPAIR" />;
+  }
+  return <CreditDisputesScreen />;
+}

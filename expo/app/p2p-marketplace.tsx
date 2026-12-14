@@ -5,6 +5,8 @@ import { ArrowLeft, Search, TrendingUp, ShieldCheck, Clock3, UsersRound, Chevron
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useP2PWallet, P2PLoanRequest } from '@/contexts/P2PWalletContext';
+import FeatureUnavailable from '@/components/FeatureUnavailable';
+import { featureFlags } from '@/lib/features';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import DemoNotice from '@/components/DemoNotice';
@@ -16,7 +18,7 @@ type PaymentMethod = 'wallet' | 'bank' | 'card';
 const CK_GREEN = '#5BDE00';
 const CK_GREEN_DARK = '#2B8000';
 
-export default function P2PMarketplaceScreen() {
+function P2PMarketplaceScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { balance, loanRequests, myLoanRequests, totalInvested, investInLoan, linkedCards, linkedBanks  } = useP2PWallet();
@@ -809,3 +811,10 @@ const styles = StyleSheet.create({
   tokenCostBannerText: { fontSize: 14, fontWeight: '600' as const, color: CK_GREEN_DARK, flex: 1 },
   tokenCostBannerBalance: { fontSize: 13, fontWeight: '700' as const, color: colors.textSecondary },
 });
+
+export default function P2PMarketplaceGate() {
+  if (!featureFlags.p2p) {
+    return <FeatureUnavailable title="Peer-to-peer lending" envName="EXPO_PUBLIC_FEATURE_P2P" />;
+  }
+  return <P2PMarketplaceScreen />;
+}

@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, User, Mail, Phone, Calendar } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SocialAuthButtons from '@/components/SocialAuthButtons';
+import { readSupabaseSettings, signUpOrIn } from '@/lib/supabaseSync';
 
 export default function SignupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const supabaseOn = readSupabaseSettings().enabled;
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
   const [formData, setFormData] = useState<{
     firstName: string;
     lastName: string;
@@ -24,8 +28,20 @@ export default function SignupScreen() {
   });
 
 
-  const handleContinue = () => {
-    console.log('[Signup] Continue with form data', formData);
+  const handleContinue = async () => {
+    if (supabaseOn) {
+      if (password.length < 6) {
+        Alert.alert('Password', 'Use at least 6 characters.');
+        return;
+      }
+      setBusy(true);
+      const result = await signUpOrIn(formData.email, password);
+      setBusy(false);
+      if (!result.ok) {
+        Alert.alert('Account', result.message);
+        return;
+      }
+    }
     router.push({
       pathname: '/onboarding/profile-setup' as any,
       params: {
@@ -38,7 +54,7 @@ export default function SignupScreen() {
     });
   };
 
-  const isFormValid = formData.firstName && formData.lastName && formData.email && formData.phone;
+  const isFormValid = formData.firstName && formData.lastName && formData.email && formData.phone && (!supabaseOn || password.length >= 6) && !busy;
 
   return (
     <>
@@ -120,6 +136,20 @@ export default function SignupScreen() {
                 autoCapitalize="none"
               />
 
+              {supabaseOn ? (
+                <InputField
+                  icon={<Mail color={colors.textSecondary} size={20} strokeWidth={2} />}
+                  label="Password"
+                  placeholder="At least 6 characters"
+                  value={password}
+                  onChangeText={setPassword}
+                  autoCapitalize="none"
+                  secureTextEntry
+                />
+              ) : (
+                <Text style={styles.description}>This profile stays on this device until Supabase is configured.</Text>
+              )}
+
               <InputField
                 icon={<Phone color={colors.textSecondary} size={20} strokeWidth={2} />}
                 label="Phone Number"
@@ -176,6 +206,7 @@ function InputField({
   onChangeText: (text: string) => void;
   keyboardType?: 'default' | 'email-address' | 'phone-pad' | 'numbers-and-punctuation';
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  secureTextEntry?: boolean;
 }) {
   return (
     <View style={styles.inputContainer}>

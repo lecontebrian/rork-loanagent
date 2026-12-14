@@ -9,6 +9,7 @@ import { LoanOffer, LoanType } from '@/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import PaywallModal from '@/components/PaywallModal';
+import OfferExplanation from '@/components/OfferExplanation';
 import Mark from '@/components/Mark';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
@@ -143,6 +144,13 @@ export default function LoanOffersScreen() {
               <Text style={styles.description}>
                 Sorted by sample APR
               </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Scan a document into this application"
+                onPress={() => router.push('/application/document-scan' as never)}
+              >
+                <Text style={styles.description}>Scan a document into the application</Text>
+              </TouchableOpacity>
             </View>
             <DemoNotice message={DEMO_COPY.offers} />
 
@@ -197,6 +205,11 @@ export default function LoanOffersScreen() {
                       value={`$${offer.totalPayment.toLocaleString()}`}
                     />
                   </View>
+
+                  <OfferExplanation
+                    offer={offer}
+                    creditScore={creditInfo?.score || 720}
+                  />
 
                   <View style={styles.features}>
                     {offer.features.slice(0, 3).map((feature, idx) => (

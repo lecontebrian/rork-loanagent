@@ -32,13 +32,15 @@ import {
 import colors from '@/constants/colors';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
+import FeatureUnavailable from '@/components/FeatureUnavailable';
+import { featureFlags } from '@/lib/features';
 import { useAffiliate, affiliateTiers } from '@/contexts/AffiliateContext';
 import React, { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
-export default function AffiliateDashboardScreen() {
+function AffiliateDashboardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const {
@@ -509,3 +511,10 @@ const styles = StyleSheet.create({
   tierListBonus: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 12, marginTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   tierListBonusText: { fontSize: 13, fontWeight: '600' as const, color: colors.success },
 });
+
+export default function AffiliateDashboardGate() {
+  if (!featureFlags.affiliate) {
+    return <FeatureUnavailable title="Affiliate referrals" envName="EXPO_PUBLIC_FEATURE_AFFILIATE" />;
+  }
+  return <AffiliateDashboardScreen />;
+}

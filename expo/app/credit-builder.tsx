@@ -6,6 +6,7 @@ import ScreenMenu from '@/components/ScreenMenu';
 import colors from '@/constants/colors';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
+import { featureFlags } from '@/lib/features';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
@@ -316,6 +317,7 @@ export default function CreditBuilderScreen() {
             ))}
           </View>
 
+          {featureFlags.creditRepair ? (
           <TouchableOpacity
             style={styles.disputeButton}
             onPress={() => router.push('/credit-disputes' as any)}
@@ -332,6 +334,7 @@ export default function CreditBuilderScreen() {
               <ChevronRight color="rgba(255, 255, 255, 0.8)" size={20} strokeWidth={2.5} />
             </LinearGradient>
           </TouchableOpacity>
+          ) : null}
 
           <View style={{ height: 40 }} />
         </ScrollView>
