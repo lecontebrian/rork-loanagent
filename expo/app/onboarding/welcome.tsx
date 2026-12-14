@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowRight, ChevronLeft } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import colors from '@/constants/colors';
+import OnboardingMotion from '@/components/OnboardingMotion';
 
 const LOAN_CATEGORIES = [
   { label: 'Auto', mark: 'AU' },
@@ -182,6 +183,11 @@ export default function WelcomeScreen() {
               },
             ]}
           >
+            {index === 0 && (
+              <View pointerEvents="none" style={styles.motionBackdrop}>
+                <OnboardingMotion active={currentIndex === 0} />
+              </View>
+            )}
             <View style={styles.slideContent}>
               {index === 0 ? (
                 <View style={styles.welcomeLogoContainer}>
@@ -285,6 +291,7 @@ function AIFeatureItem({ icon, title, description }: { icon: string; title: stri
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#000000',
   },
   header: {
     flexDirection: "row",
@@ -340,11 +347,20 @@ const styles = StyleSheet.create({
     width: width,
     flex: 1,
   },
+  motionBackdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 0,
+  },
   slideContent: {
     flex: 1,
     paddingHorizontal: 32,
     paddingTop: 40,
     alignItems: "center",
+    zIndex: 1,
   },
   welcomeLogoContainer: {
     marginBottom: 32,
