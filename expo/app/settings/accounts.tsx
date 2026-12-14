@@ -77,7 +77,7 @@ export default function ConnectedAccountsScreen() {
             <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
           </TouchableOpacity>
           <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>Connected Accounts</Text>
+            <Text style={styles.headerTitle}>Connect your bank</Text>
           </View>
           <View style={{ width: 44 }} />
         </View>

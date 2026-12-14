@@ -65,7 +65,7 @@ export default function HelpSupportScreen() {
               <View style={styles.heroIcon}>
                 <HelpCircle color={colors.primary} size={48} strokeWidth={2} />
               </View>
-              <Text style={styles.heroTitle}>How can we help you?</Text>
+              <Text style={styles.heroTitle}>How can we help?</Text>
               <Text style={styles.heroSubtitle}>
                 Find answers, learn how to use the app, or get in touch with our support team
               </Text>

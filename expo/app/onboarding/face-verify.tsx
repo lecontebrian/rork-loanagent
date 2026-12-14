@@ -72,7 +72,7 @@ export default function FaceVerifyScreen() {
           >
             <ArrowLeft color={colors.white} size={24} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Face Verification</Text>
+          <Text style={styles.headerTitle}>Verify your identity</Text>
           <View style={{ width: 40 }} />
         </View>
       </SafeAreaView>
@@ -94,7 +94,7 @@ export default function FaceVerifyScreen() {
 
       <SafeAreaView style={styles.footer} edges={['bottom']}>
         <Text style={styles.instructionText}>
-          Position your face within the frame. This check stays on the device.
+          Center your face in the circle. Good lighting. This check stays on the device.
         </Text>
         <TouchableOpacity
           style={[styles.captureButton, captured && styles.captureButtonSuccess]}
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   webCameraPlaceholder: {
-    backgroundColor: colors.textSecondary,
+    backgroundColor: colors.black,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 360,
     borderWidth: 3,
-    borderColor: colors.white,
+    borderColor: colors.primary,
     borderRadius: 180,
     backgroundColor: 'transparent',
   },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   permissionButtonText: {
     fontSize: 17,
-    fontWeight: '600' as const,
-    color: colors.white,
+    fontWeight: '700' as const,
+    color: colors.black,
   },
 });

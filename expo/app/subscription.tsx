@@ -40,9 +40,9 @@ const TOKEN_BENEFITS = [
 const SUBSCRIPTION_TIERS: SubscriptionTier[] = ['basic', 'plus', 'pro'];
 
 const TIER_GRADIENTS: Record<SubscriptionTier, readonly [string, string, string]> = {
-  basic: ['#0a1f0d', '#0d2912', '#0a1f0d'] as const,
-  plus: ['#0a1f12', '#123524', '#1a4a2e'] as const,
-  pro: ['#0d2915', '#1a4a2e', '#0d2915'] as const,
+  basic: ['#000000', '#000000', '#000000'] as const,
+  plus: ['#000000', '#000000', '#000000'] as const,
+  pro: ['#000000', '#000000', '#000000'] as const,
 };
 
 export default function SubscriptionScreen() {
@@ -134,7 +134,7 @@ export default function SubscriptionScreen() {
                 </LinearGradient>
               </View>
 
-              <Text style={styles.mainTitle}>Level Up Your{"\n"}Financial Game</Text>
+              <Text style={styles.mainTitle}>Choose your plan</Text>
               <Text style={styles.subtitle}>
                 Unlock powerful tools that help you save money, track loans, and make smarter decisions.
               </Text>
@@ -160,7 +160,7 @@ export default function SubscriptionScreen() {
                   >
                     {isPopular && (
                       <View style={styles.popularTag}>
-                        <Text style={styles.popularTagText}>BEST VALUE</Text>
+                        <Text style={styles.popularTagText}>POPULAR</Text>
                       </View>
                     )}
                     
@@ -447,13 +447,13 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#34C759',
+    backgroundColor: '#00A651',
     paddingVertical: 3,
   },
   popularTagText: {
     fontSize: 8,
     fontWeight: '800' as const,
-    color: '#fff',
+    color: '#000',
     textAlign: 'center',
     letterSpacing: 1,
   },
