@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider } from "@/contexts/AppContext";
 import { AffiliateProvider } from "@/contexts/AffiliateContext";
 import { P2PWalletProvider } from "@/contexts/P2PWalletContext";
+import { ProductProvider } from "@/contexts/ProductContext";
 import { trpc, trpcClient } from "@/lib/trpc";
 
 SplashScreen.preventAutoHideAsync();
@@ -65,6 +66,8 @@ function RootLayoutNav() {
       <Stack.Screen name="notifications" />
       <Stack.Screen name="affiliate-dashboard" />
       <Stack.Screen name="legal-compliance" />
+      <Stack.Screen name="credit-report" />
+      <Stack.Screen name="learning" />
       <Stack.Screen name="+not-found" />
     </Stack>
   );
@@ -92,11 +95,13 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <ErrorBoundary>
               <AppProvider>
-                <AffiliateProvider>
-                  <P2PWalletProvider>
-                    <RootLayoutNav />
-                  </P2PWalletProvider>
-                </AffiliateProvider>
+                <ProductProvider>
+                  <AffiliateProvider>
+                    <P2PWalletProvider>
+                      <RootLayoutNav />
+                    </P2PWalletProvider>
+                  </AffiliateProvider>
+                </ProductProvider>
               </AppProvider>
             </ErrorBoundary>
           </GestureHandlerRootView>

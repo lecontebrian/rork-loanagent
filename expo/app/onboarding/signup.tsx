@@ -69,7 +69,20 @@ export default function SignupScreen() {
               Tell us a bit about yourself
             </Text>
 
-            <SocialAuthButtons />
+            <SocialAuthButtons
+              onContinue={(profile) => {
+                router.push({
+                  pathname: '/onboarding/profile-setup',
+                  params: {
+                    firstName: profile.firstName,
+                    lastName: profile.lastName,
+                    email: profile.email,
+                    phone: profile.phone,
+                    dateOfBirth: profile.dateOfBirth,
+                  },
+                });
+              }}
+            />
 
             <View style={styles.divider}>
               <View style={styles.dividerLine} />

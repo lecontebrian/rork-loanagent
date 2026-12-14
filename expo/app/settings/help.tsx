@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking, Alert } 
 import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, HelpCircle, BookOpen, MessageSquare, Video, ExternalLink, ChevronRight } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import { appConfig, services } from '@/lib/config';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,19 +11,19 @@ export default function HelpSupportScreen() {
   const insets = useSafeAreaInsets();
 
   const handleFAQ = () => {
-    Alert.alert('FAQ', 'Frequently Asked Questions - Feature coming soon');
+    router.push('/settings/resources?section=faq' as never);
   };
 
   const handleTutorials = () => {
-    Alert.alert('Tutorials', 'Video tutorials and guides - Feature coming soon');
+    router.push('/settings/resources?section=tutorials' as never);
   };
 
   const handleLiveChat = () => {
-    Alert.alert('Live Chat', 'Start a live chat with support - Feature coming soon');
+    router.push('/settings/chat' as never);
   };
 
   const handleDocumentation = () => {
-    Alert.alert('Documentation', 'Read our complete documentation - Feature coming soon');
+    router.push('/settings/resources?section=docs' as never);
   };
 
   const handleContactSupport = () => {
@@ -30,7 +31,14 @@ export default function HelpSupportScreen() {
   };
 
   const handleVisitWebsite = () => {
-    Linking.openURL('https://example.com/help');
+    if (!services.helpCenter) {
+      Alert.alert('Help center', 'No public help site is configured. Opening the in-app guides instead.');
+      router.push('/settings/resources?section=docs' as never);
+      return;
+    }
+    Linking.openURL(appConfig.helpCenterUrl).catch(() => {
+      Alert.alert('Help center', 'Could not open the help site.');
+    });
   };
 
   return (

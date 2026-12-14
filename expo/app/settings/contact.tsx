@@ -3,12 +3,15 @@ import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, Mail, MessageSquare, Send } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
+import { services } from '@/lib/config';
 import React, { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ContactUsScreen() {
   const router = useRouter();
   const { userProfile } = useApp();
+  const { sendSupportMessage } = useProduct();
   const insets = useSafeAreaInsets();
 
   const [subject, setSubject] = useState('');
@@ -21,11 +24,15 @@ export default function ContactUsScreen() {
       return;
     }
 
+    sendSupportMessage(`[${getCategoryLabel()}] ${subject}\n${message}`);
     Alert.alert(
-      'Message Sent',
-      'Thank you for contacting us. We will respond to your inquiry within 24 hours.',
+      'Message saved',
+      services.supportEmail
+        ? 'Your note is in Live Chat. Email delivery can use the support inbox once that service is wired up.'
+        : 'Your note is in Help → Live Chat on this device. Add EXPO_PUBLIC_SUPPORT_EMAIL before it can be emailed to a person.',
       [
-        { text: 'OK', onPress: () => router.back() }
+        { text: 'Open chat', onPress: () => router.replace('/settings/chat' as never) },
+        { text: 'Done', onPress: () => router.back() },
       ]
     );
   };

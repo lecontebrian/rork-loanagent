@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, TextInput, Share, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, TextInput, Share } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, Brain, TrendingUp, Target, Lightbulb, Send, User, Sparkles, BookOpen, Share2, Bell, Settings } from 'lucide-react-native';
@@ -6,15 +6,23 @@ import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
+import { services } from '@/lib/config';
+import { answerFinancialQuestion } from '@/lib/localAdvisor';
 import { useRorkAgent, createRorkTool } from '@rork-ai/toolkit-sdk';
 import { z } from 'zod';
 import ScreenMenu from '@/components/ScreenMenu';
+import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 
 export default function FinancialCoachScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { userProfile, creditInfo, applications } = useApp();
+  const { reminders, addReminder } = useProduct();
   const [inputMessage, setInputMessage] = useState('');
+  const [localMessages, setLocalMessages] = useState<{ id: string; role: 'user' | 'assistant'; text: string }[]>([]);
+  const [reminderOpen, setReminderOpen] = useState(false);
+  const [reminderTitle, setReminderTitle] = useState('Review my budget');
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -77,12 +85,30 @@ export default function FinancialCoachScreen() {
     }
   }, [messages]);
 
+  const answerLocally = (prompt: string) => {
+    const reply = answerFinancialQuestion(prompt, {
+      name: userProfile?.firstName,
+      creditScore: creditInfo?.score,
+      annualIncome: userProfile?.employment.annualIncome,
+      applications: applications.length,
+    });
+    setLocalMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-u`, role: 'user', text: prompt },
+      { id: `${Date.now()}-a`, role: 'assistant', text: reply },
+    ]);
+  };
+
   const handleSend = () => {
-    if (inputMessage.trim()) {
-      const context = `User Profile: ${userProfile?.firstName || 'User'}, Credit Score: ${creditInfo?.score || 'N/A'}, Annual Income: $${userProfile?.employment.annualIncome.toLocaleString() || 'N/A'}, Active Applications: ${applications.length}`;
-      sendMessage(`${context}\n\nUser Question: ${inputMessage}`);
-      setInputMessage('');
+    if (!inputMessage.trim()) return;
+    const prompt = inputMessage.trim();
+    setInputMessage('');
+    if (!services.hostedAgent) {
+      answerLocally(prompt);
+      return;
     }
+    const context = `User Profile: ${userProfile?.firstName || 'User'}, Credit Score: ${creditInfo?.score || 'N/A'}, Annual Income: $${userProfile?.employment.annualIncome.toLocaleString() || 'N/A'}, Active Applications: ${applications.length}`;
+    sendMessage(`${context}\n\nUser Question: ${prompt}`);
   };
 
   const quickActions = [
@@ -112,7 +138,7 @@ export default function FinancialCoachScreen() {
               {
                 icon: BookOpen,
                 label: 'View Learning Resources',
-                onPress: () => Alert.alert('Learning Resources', 'Access financial education materials'),
+                onPress: () => router.push('/learning' as never),
                 color: colors.primary,
               },
               {
@@ -132,7 +158,7 @@ export default function FinancialCoachScreen() {
               {
                 icon: Bell,
                 label: 'Set Reminders',
-                onPress: () => Alert.alert('Reminders', 'Set financial coaching reminders'),
+                onPress: () => setReminderOpen(true),
                 color: colors.warning,
               },
               {
@@ -168,7 +194,12 @@ export default function FinancialCoachScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {messages.length === 0 ? (
+          {!services.hostedAgent ? (
+            <Text style={{ color: colors.textSecondary, marginBottom: 12, lineHeight: 18 }}>
+              On-device coach. Set EXPO_PUBLIC_RORK_API_BASE_URL to use the hosted agent.
+            </Text>
+          ) : null}
+          {messages.length === 0 && localMessages.length === 0 ? (
             <>
               <View style={styles.welcomeContainer}>
                 <Text style={styles.welcomeTitle}>How can I help you today?</Text>
@@ -185,7 +216,7 @@ export default function FinancialCoachScreen() {
                       key={action.id}
                       style={styles.quickActionCard}
                       activeOpacity={0.8}
-                      onPress={() => sendMessage(action.prompt)}
+                      onPress={() => (services.hostedAgent ? sendMessage(action.prompt) : answerLocally(action.prompt))}
                     >
                       <View style={styles.quickActionIcon}>
                         <action.icon color={colors.primary} size={22} strokeWidth={2.5} />
@@ -220,6 +251,29 @@ export default function FinancialCoachScreen() {
             </>
           ) : (
             <View style={styles.messagesContainer}>
+              {localMessages.map((message) => (
+                <View key={message.id} style={styles.messageWrapper}>
+                  {message.role === 'user' ? (
+                    <View style={styles.userMessageContainer}>
+                      <View style={styles.userMessage}>
+                        <Text style={styles.userMessageText}>{message.text}</Text>
+                      </View>
+                      <View style={styles.userAvatar}>
+                        <User color={colors.white} size={16} strokeWidth={2.5} />
+                      </View>
+                    </View>
+                  ) : (
+                    <View style={styles.assistantMessageContainer}>
+                      <View style={styles.assistantAvatar}>
+                        <Brain color={colors.white} size={16} strokeWidth={2.5} />
+                      </View>
+                      <View style={styles.assistantMessage}>
+                        <Text style={styles.assistantMessageText}>{message.text}</Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              ))}
               {messages.map((message) => (
                 <View key={message.id} style={styles.messageWrapper}>
                   {message.role === 'user' ? (
@@ -281,6 +335,9 @@ export default function FinancialCoachScreen() {
           {error && (
             <View style={styles.errorContainer}>
               <Text style={styles.errorText}>{error.message}</Text>
+              <TouchableOpacity onPress={() => answerLocally(inputMessage || 'Help me with my finances')}>
+                <Text style={[styles.errorText, { marginTop: 8 }]}>Answer on this device instead</Text>
+              </TouchableOpacity>
             </View>
           )}
 
@@ -309,6 +366,16 @@ export default function FinancialCoachScreen() {
           </View>
         </View>
       </View>
+      <FormModal visible={reminderOpen} title="Coaching reminder" subtitle={reminders.length ? `${reminders.filter((item) => item.enabled).length} active` : 'Saved on this device. Push delivery needs notification credentials.'} onClose={() => setReminderOpen(false)}>
+        <ModalField label="Reminder" value={reminderTitle} onChangeText={setReminderTitle} />
+        <ModalButton label="Weekly" onPress={() => { addReminder(reminderTitle.trim() || 'Review my budget', 'weekly'); setReminderOpen(false); }} />
+        <ModalButton label="Monthly" tone="ghost" onPress={() => { addReminder(reminderTitle.trim() || 'Review my budget', 'monthly'); setReminderOpen(false); }} />
+        {reminders.map((reminder) => (
+          <Text key={reminder.id} style={{ color: colors.textSecondary, marginTop: 8 }}>
+            {reminder.enabled ? 'On' : 'Off'} · {reminder.cadence} · {reminder.title}
+          </Text>
+        ))}
+      </FormModal>
     </>
   );
 }

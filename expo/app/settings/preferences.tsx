@@ -2,26 +2,24 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'rea
 import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, Palette, Globe, Type, Volume2, Vibrate } from 'lucide-react-native';
 import colors from '@/constants/colors';
-import React, { useState } from 'react';
+import { useProduct } from '@/contexts/ProductContext';
+import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AppPreferencesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-
-  const [theme, setTheme] = useState('system');
-  const [language, setLanguage] = useState('english');
-  const [currency, setCurrency] = useState('usd');
-  const [textSize, setTextSize] = useState('medium');
+  const { preferences, updatePreferences } = useProduct();
+  const { theme, language, currency, textSize, soundEffects, haptics } = preferences;
 
   const handleThemeChange = () => {
     Alert.alert(
       'Theme',
       'Choose your preferred theme',
       [
-        { text: 'Light', onPress: () => setTheme('light') },
-        { text: 'Dark', onPress: () => setTheme('dark') },
-        { text: 'System', onPress: () => setTheme('system') },
+        { text: 'Light', onPress: () => updatePreferences({ theme: 'light' }) },
+        { text: 'Dark', onPress: () => updatePreferences({ theme: 'dark' }) },
+        { text: 'System', onPress: () => updatePreferences({ theme: 'system' }) },
         { text: 'Cancel', style: 'cancel' }
       ]
     );
@@ -32,9 +30,9 @@ export default function AppPreferencesScreen() {
       'Language',
       'Select your preferred language',
       [
-        { text: 'English', onPress: () => setLanguage('english') },
-        { text: 'Spanish', onPress: () => setLanguage('spanish') },
-        { text: 'French', onPress: () => setLanguage('french') },
+        { text: 'English', onPress: () => updatePreferences({ language: 'english' }) },
+        { text: 'Spanish', onPress: () => updatePreferences({ language: 'spanish' }) },
+        { text: 'French', onPress: () => updatePreferences({ language: 'french' }) },
         { text: 'Cancel', style: 'cancel' }
       ]
     );
@@ -45,9 +43,9 @@ export default function AppPreferencesScreen() {
       'Currency',
       'Select your preferred currency',
       [
-        { text: 'USD ($)', onPress: () => setCurrency('usd') },
-        { text: 'EUR (€)', onPress: () => setCurrency('eur') },
-        { text: 'GBP (£)', onPress: () => setCurrency('gbp') },
+        { text: 'USD ($)', onPress: () => updatePreferences({ currency: 'usd' }) },
+        { text: 'EUR (€)', onPress: () => updatePreferences({ currency: 'eur' }) },
+        { text: 'GBP (£)', onPress: () => updatePreferences({ currency: 'gbp' }) },
         { text: 'Cancel', style: 'cancel' }
       ]
     );
@@ -58,9 +56,9 @@ export default function AppPreferencesScreen() {
       'Text Size',
       'Choose your preferred text size',
       [
-        { text: 'Small', onPress: () => setTextSize('small') },
-        { text: 'Medium', onPress: () => setTextSize('medium') },
-        { text: 'Large', onPress: () => setTextSize('large') },
+        { text: 'Small', onPress: () => updatePreferences({ textSize: 'small' }) },
+        { text: 'Medium', onPress: () => updatePreferences({ textSize: 'medium' }) },
+        { text: 'Large', onPress: () => updatePreferences({ textSize: 'large' }) },
         { text: 'Cancel', style: 'cancel' }
       ]
     );
@@ -154,14 +152,14 @@ export default function AppPreferencesScreen() {
                 <SelectItem
                   icon={<Volume2 color={colors.primary} size={20} strokeWidth={2} />}
                   title="Sound Effects"
-                  value="On"
-                  onPress={() => Alert.alert('Sound Effects', 'Toggle sound effects on or off')}
+                  value={soundEffects ? 'On' : 'Off'}
+                  onPress={() => updatePreferences({ soundEffects: !soundEffects })}
                 />
                 <SelectItem
                   icon={<Vibrate color={colors.primary} size={20} strokeWidth={2} />}
                   title="Haptic Feedback"
-                  value="On"
-                  onPress={() => Alert.alert('Haptic Feedback', 'Toggle haptic feedback on or off')}
+                  value={haptics ? 'On' : 'Off'}
+                  onPress={() => updatePreferences({ haptics: !haptics })}
                   showDivider
                 />
               </View>

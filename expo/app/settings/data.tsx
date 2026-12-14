@@ -1,24 +1,57 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Share } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, Database, Download, Trash2, HardDrive, CloudOff, RefreshCw } from 'lucide-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import colors from '@/constants/colors';
+import { useProduct } from '@/contexts/ProductContext';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function DataStorageScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const {
+    storageBytes,
+    cacheBytes,
+    backups,
+    createBackup,
+    restoreLatestBackup,
+    clearCache,
+    clearHistory,
+  } = useProduct();
 
   const handleExportData = () => {
     Alert.alert(
       'Export Data',
-      'Export all your data in a portable format',
+      'Share a JSON copy of what is stored on this device. The device passcode is left out.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Export', 
-          onPress: () => Alert.alert('Success', 'Your data has been exported and will be sent to your email') 
-        }
+        {
+          text: 'Export',
+          onPress: async () => {
+            try {
+              const appState = await AsyncStorage.getItem('@loanagent_app_state');
+              const product = await AsyncStorage.getItem('@loanagent_product');
+              let productJson: Record<string, unknown> | null = null;
+              if (product) {
+                productJson = JSON.parse(product) as Record<string, unknown>;
+                if (productJson.security && typeof productJson.security === 'object') {
+                  productJson.security = { ...(productJson.security as object), passcode: undefined };
+                }
+              }
+              const payload = JSON.stringify({ exportedAt: new Date().toISOString(), appState: appState ? JSON.parse(appState) : null, product: productJson }, null, 2);
+              await Share.share({ message: payload });
+            } catch {
+              Alert.alert('Export failed', 'Could not read the on-device store.');
+            }
+          },
+        },
       ]
     );
   };
@@ -26,13 +59,16 @@ export default function DataStorageScreen() {
   const handleClearCache = () => {
     Alert.alert(
       'Clear Cache',
-      'This will clear temporary files and cached data. Your personal data will not be affected.',
+      'This removes the temporary cache counter. Your profile, budget, and documents stay.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Clear', 
-          onPress: () => Alert.alert('Success', 'Cache has been cleared successfully') 
-        }
+        {
+          text: 'Clear',
+          onPress: () => {
+            clearCache();
+            Alert.alert('Cache cleared', 'Temporary cache on this device is empty.');
+          },
+        },
       ]
     );
   };
@@ -40,14 +76,17 @@ export default function DataStorageScreen() {
   const handleClearHistory = () => {
     Alert.alert(
       'Clear History',
-      'This will delete your browsing and activity history',
+      'This deletes activity, saved simulations, and the assistant transcript.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Clear', 
+        {
+          text: 'Clear',
           style: 'destructive',
-          onPress: () => Alert.alert('Success', 'History has been cleared') 
-        }
+          onPress: () => {
+            clearHistory();
+            Alert.alert('History cleared', 'Activity and saved simulations were removed.');
+          },
+        },
       ]
     );
   };
@@ -55,27 +94,44 @@ export default function DataStorageScreen() {
   const handleBackupData = () => {
     Alert.alert(
       'Backup Data',
-      'Create a backup of your data to restore later',
+      'Save a restore point on this device. Backups stay on the phone until you delete the app.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Backup Now', 
-          onPress: () => Alert.alert('Success', 'Backup created successfully') 
-        }
+        {
+          text: 'Backup Now',
+          onPress: () => {
+            const entry = createBackup();
+            Alert.alert('Backup saved', `Created ${new Date(entry.createdAt).toLocaleString()}.`);
+          },
+        },
       ]
     );
   };
 
   const handleRestoreData = () => {
+    if (backups.length === 0) {
+      Alert.alert('No backup', 'Create a backup on this device before restoring.');
+      return;
+    }
     Alert.alert(
       'Restore Data',
-      'Restore your data from a previous backup',
+      `Replace current tools data with the backup from ${new Date(backups[0].createdAt).toLocaleString()}?`,
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Restore', onPress: () => Alert.alert('Info', 'No backups available') }
+        {
+          text: 'Restore',
+          onPress: () => {
+            const ok = restoreLatestBackup();
+            Alert.alert(ok ? 'Restored' : 'Restore failed', ok ? 'The latest on-device backup was applied.' : 'The backup could not be read.');
+          },
+        },
       ]
     );
   };
+
+  const used = storageBytes + cacheBytes;
+  const capacity = 500 * 1024 * 1024;
+  const usedPct = Math.min(100, (used / capacity) * 100);
 
   return (
     <>
@@ -102,10 +158,10 @@ export default function DataStorageScreen() {
                 <HardDrive color={colors.primary} size={24} strokeWidth={2} />
                 <Text style={styles.storageTitle}>Storage Used</Text>
               </View>
-              <Text style={styles.storageAmount}>48.2 MB</Text>
-              <Text style={styles.storageSubtitle}>of 500 MB available</Text>
+              <Text style={styles.storageAmount}>{formatBytes(used)}</Text>
+              <Text style={styles.storageSubtitle}>of 500 MB available · {backups.length} backup{backups.length === 1 ? '' : 's'}</Text>
               <View style={styles.storageBar}>
-                <View style={[styles.storageBarFill, { width: '9.6%' }]} />
+                <View style={[styles.storageBarFill, { width: `${usedPct}%` }]} />
               </View>
             </View>
 
@@ -140,7 +196,7 @@ export default function DataStorageScreen() {
                 <DataItem
                   icon={<CloudOff color={colors.warning} size={20} strokeWidth={2} />}
                   title="Clear Cache"
-                  subtitle="Remove temporary files (48.2 MB)"
+                  subtitle={`Remove temporary files (${formatBytes(cacheBytes)})`}
                   onPress={handleClearCache}
                   warning
                 />

@@ -5,6 +5,7 @@ import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
 
 type NotificationType = 'application' | 'offer' | 'payment' | 'credit' | 'investment' | 'alert' | 'reminder';
 
@@ -82,9 +83,17 @@ export default function NotificationsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { bankConnectionDismissed, notificationsEnabled, connectBank } = useApp();
+  const { ready, readNotificationIds, dismissedNotificationIds, markNotificationRead, markNotificationsRead, dismissNotification } = useProduct();
   const [notifications, setNotifications] = useState(mockNotifications);
   const [selectedFilter, setSelectedFilter] = useState<'all' | NotificationType>('all');
   const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!ready) return;
+    setNotifications((prev) => prev
+      .filter((item) => !dismissedNotificationIds.includes(item.id))
+      .map((item) => (readNotificationIds.includes(item.id) ? { ...item, read: true } : item)));
+  }, [ready, dismissedNotificationIds, readNotificationIds]);
 
   useEffect(() => {
     if (bankConnectionDismissed && notificationsEnabled) {
@@ -121,16 +130,19 @@ export default function NotificationsScreen() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const markAsRead = (id: string) => {
+    markNotificationRead(id);
     setNotifications(prev => 
       prev.map(n => n.id === id ? { ...n, read: true } : n)
     );
   };
 
   const markAllAsRead = () => {
+    markNotificationsRead(notifications.map((item) => item.id));
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
   const deleteNotification = (id: string) => {
+    dismissNotification(id);
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
 

@@ -13,6 +13,12 @@ export default function SettingsLayout() {
       <Stack.Screen name="help" />
       <Stack.Screen name="contact" />
       <Stack.Screen name="terms" />
+      <Stack.Screen name="resources" />
+      <Stack.Screen name="chat" />
+      <Stack.Screen name="sessions" />
+      <Stack.Screen name="privacy" />
+      <Stack.Screen name="payment-method" />
+      <Stack.Screen name="credit-bureau" />
     </Stack>
   );
 }

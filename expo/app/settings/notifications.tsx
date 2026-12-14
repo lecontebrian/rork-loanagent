@@ -3,27 +3,17 @@ import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, Bell, Mail, MessageSquare, DollarSign, TrendingUp, CheckCircle, AlertCircle } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
-import React, { useState } from 'react';
+import { useProduct } from '@/contexts/ProductContext';
+import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function NotificationSettingsScreen() {
   const router = useRouter();
   const { notificationsEnabled, toggleNotifications } = useApp();
+  const { notificationPrefs, updateNotificationPrefs } = useProduct();
   const insets = useSafeAreaInsets();
 
-  const [pushNotifications, setPushNotifications] = useState(notificationsEnabled);
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [smsNotifications, setSmsNotifications] = useState(false);
-
-  const [loanUpdates, setLoanUpdates] = useState(true);
-  const [paymentReminders, setPaymentReminders] = useState(true);
-  const [newOffers, setNewOffers] = useState(true);
-  const [marketingEmails, setMarketingEmails] = useState(false);
-  const [creditScoreChanges, setCreditScoreChanges] = useState(true);
-  const [applicationStatus, setApplicationStatus] = useState(true);
-
   const handlePushToggle = (value: boolean) => {
-    setPushNotifications(value);
     toggleNotifications(value);
   };
 
@@ -54,22 +44,22 @@ export default function NotificationSettingsScreen() {
                   icon={<Bell color={colors.primary} size={20} strokeWidth={2} />}
                   title="Push Notifications"
                   subtitle="Get notified on your device"
-                  value={pushNotifications}
+                  value={notificationsEnabled}
                   onValueChange={handlePushToggle}
                 />
                 <ToggleItem
                   icon={<Mail color={colors.primary} size={20} strokeWidth={2} />}
                   title="Email Notifications"
                   subtitle="Receive updates via email"
-                  value={emailNotifications}
-                  onValueChange={setEmailNotifications}
+                  value={notificationPrefs.email}
+                  onValueChange={(value) => updateNotificationPrefs({ email: value })}
                 />
                 <ToggleItem
                   icon={<MessageSquare color={colors.primary} size={20} strokeWidth={2} />}
                   title="SMS Notifications"
                   subtitle="Get text message alerts"
-                  value={smsNotifications}
-                  onValueChange={setSmsNotifications}
+                  value={notificationPrefs.sms}
+                  onValueChange={(value) => updateNotificationPrefs({ sms: value })}
                   showDivider
                 />
               </View>
@@ -82,22 +72,22 @@ export default function NotificationSettingsScreen() {
                   icon={<DollarSign color={colors.primary} size={20} strokeWidth={2} />}
                   title="Loan Updates"
                   subtitle="Changes to your loan status"
-                  value={loanUpdates}
-                  onValueChange={setLoanUpdates}
+                  value={notificationPrefs.loanUpdates}
+                  onValueChange={(value) => updateNotificationPrefs({ loanUpdates: value })}
                 />
                 <ToggleItem
                   icon={<AlertCircle color={colors.primary} size={20} strokeWidth={2} />}
                   title="Payment Reminders"
                   subtitle="Upcoming payment due dates"
-                  value={paymentReminders}
-                  onValueChange={setPaymentReminders}
+                  value={notificationPrefs.paymentReminders}
+                  onValueChange={(value) => updateNotificationPrefs({ paymentReminders: value })}
                 />
                 <ToggleItem
                   icon={<CheckCircle color={colors.primary} size={20} strokeWidth={2} />}
                   title="Application Status"
                   subtitle="Updates on your applications"
-                  value={applicationStatus}
-                  onValueChange={setApplicationStatus}
+                  value={notificationPrefs.applicationStatus}
+                  onValueChange={(value) => updateNotificationPrefs({ applicationStatus: value })}
                   showDivider
                 />
               </View>
@@ -110,15 +100,15 @@ export default function NotificationSettingsScreen() {
                   icon={<TrendingUp color={colors.primary} size={20} strokeWidth={2} />}
                   title="Credit Score Changes"
                   subtitle="When your credit score updates"
-                  value={creditScoreChanges}
-                  onValueChange={setCreditScoreChanges}
+                  value={notificationPrefs.creditScoreChanges}
+                  onValueChange={(value) => updateNotificationPrefs({ creditScoreChanges: value })}
                 />
                 <ToggleItem
                   icon={<Bell color={colors.primary} size={20} strokeWidth={2} />}
                   title="New Loan Offers"
                   subtitle="Personalized loan opportunities"
-                  value={newOffers}
-                  onValueChange={setNewOffers}
+                  value={notificationPrefs.newOffers}
+                  onValueChange={(value) => updateNotificationPrefs({ newOffers: value })}
                   showDivider
                 />
               </View>
@@ -131,8 +121,8 @@ export default function NotificationSettingsScreen() {
                   icon={<Mail color={colors.primary} size={20} strokeWidth={2} />}
                   title="Marketing Emails"
                   subtitle="Product updates and promotions"
-                  value={marketingEmails}
-                  onValueChange={setMarketingEmails}
+                  value={notificationPrefs.marketing}
+                  onValueChange={(value) => updateNotificationPrefs({ marketing: value })}
                   showDivider
                 />
               </View>

@@ -7,6 +7,8 @@ import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
+import FormModal, { ModalButton } from '@/components/FormModal';
 import { LoanSimulationInput, LoanSimulationResult, LoanType } from '@/types';
 import TokenGate from '@/components/TokenGate';
 import TokenDisplay from '@/components/TokenDisplay';
@@ -15,6 +17,7 @@ export default function LoanSimulatorScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { userProfile, creditInfo } = useApp();
+  const { simulations, saveSimulation, deleteSimulation } = useProduct();
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const [inputs, setInputs] = useState<LoanSimulationInput>({
@@ -32,6 +35,7 @@ export default function LoanSimulatorScreen() {
   const [result, setResult] = useState<LoanSimulationResult | null>(null);
   const [showLoanTypePicker, setShowLoanTypePicker] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -146,7 +150,18 @@ export default function LoanSimulatorScreen() {
               {
                 icon: Save,
                 label: 'Save Simulation',
-                onPress: () => Alert.alert('Save', 'Simulation saved to your profile'),
+                onPress: () => {
+                  if (!result) {
+                    Alert.alert('Run it first', 'Calculate a simulation before saving it.');
+                    return;
+                  }
+                  saveSimulation(
+                    `${inputs.loanType} · $${inputs.loanAmount.toLocaleString()}`,
+                    inputs,
+                    result,
+                  );
+                  Alert.alert('Saved', 'This simulation is in History.');
+                },
                 color: colors.primary,
               },
               {
@@ -155,7 +170,9 @@ export default function LoanSimulatorScreen() {
                 onPress: async () => {
                   try {
                     await Share.share({
-                      message: 'Check out my loan simulation results!',
+                      message: result
+                        ? `Loan simulation: ${result.approvalLikelihood}% approval, ${result.estimatedRate}% estimated rate, $${result.monthlyPayment}/mo.`
+                        : 'I am comparing a loan in Loan Agent.',
                     });
                   } catch (error) {
                     console.error('Share error:', error);
@@ -166,7 +183,7 @@ export default function LoanSimulatorScreen() {
               {
                 icon: History,
                 label: 'View History',
-                onPress: () => Alert.alert('History', 'View past simulations'),
+                onPress: () => setHistoryOpen(true),
                 color: colors.info,
               },
               {
@@ -468,6 +485,27 @@ export default function LoanSimulatorScreen() {
           <View style={{ height: 40 }} />
         </ScrollView>
       </View>
+      <FormModal visible={historyOpen} title="Saved simulations" subtitle={simulations.length ? 'Tap one to load it.' : 'Nothing saved yet.'} onClose={() => setHistoryOpen(false)}>
+        {simulations.length === 0 ? (
+          <Text style={{ color: colors.textSecondary, marginBottom: 12 }}>Run a simulation and choose Save from the menu.</Text>
+        ) : simulations.map((simulation) => (
+          <View key={simulation.id} style={{ marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+            <TouchableOpacity
+              onPress={() => {
+                setInputs(simulation.inputs);
+                setResult(simulation.result);
+                setHistoryOpen(false);
+              }}
+            >
+              <Text style={{ color: colors.text, fontWeight: '700' }}>{simulation.label}</Text>
+              <Text style={{ color: colors.textSecondary, marginTop: 4 }}>
+                {simulation.result.estimatedRate}% · ${simulation.result.monthlyPayment}/mo · {new Date(simulation.createdAt).toLocaleDateString()}
+              </Text>
+            </TouchableOpacity>
+            <ModalButton label="Delete" tone="danger" onPress={() => deleteSimulation(simulation.id)} />
+          </View>
+        ))}
+      </FormModal>
     </>
   );
 }
