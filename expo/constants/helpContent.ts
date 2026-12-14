@@ -51,7 +51,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'How do I dispute a credit item?',
     answer:
-      'Credit Repair explains the Nationwide Credit flow. Filing with Experian, Equifax, or TransUnion still happens with that bureau. Connecting a bureau in Settings only records the link locally until a partner id is configured.',
+      'Credit Repair is a practice worksheet. It does not file disputes or charge a card. A live bureau dispute still happens with Experian, Equifax, or TransUnion.',
   },
   {
     question: 'Can I use the P2P wallet with real money?',

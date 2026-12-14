@@ -4,6 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, TrendingUp, Target, CheckCircle, AlertCircle, Calendar, ChevronRight, Star, Award, Plus, Share2, FileText, Settings } from 'lucide-react-native';
 import ScreenMenu from '@/components/ScreenMenu';
 import colors from '@/constants/colors';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
@@ -132,7 +134,7 @@ export default function CreditBuilderScreen() {
           </TouchableOpacity>
           <View style={styles.headerTitleContainer}>
             <Text style={styles.headerTitle}>Credit Builder</Text>
-            <Text style={styles.headerSubtitle}>Build & Repair</Text>
+            <Text style={styles.headerSubtitle}>Practice goals</Text>
           </View>
           <ScreenMenu
             items={[
@@ -176,6 +178,7 @@ export default function CreditBuilderScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
+          <DemoNotice message={DEMO_COPY.score} />
           <Animated.View style={[styles.scoreCard, { opacity: fadeAnim }]}>
             <LinearGradient
               colors={['#FF375F', '#FF1744']}

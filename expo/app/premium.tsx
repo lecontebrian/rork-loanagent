@@ -7,6 +7,9 @@ import React, { useEffect, useRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp, SubscriptionTier } from '@/contexts/AppContext';
 import { TIER_CONFIG } from '@/constants/premium';
+import { services } from '@/lib/config';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 
 
 
@@ -115,7 +118,7 @@ export default function PremiumScreen() {
             activeOpacity={0.8}
           >
             <Text style={[styles.selectButtonText, tier === 'plus' && styles.selectButtonTextPopular]}>
-              {tier === 'basic' ? 'Continue with Basic' : `Upgrade to ${config.name}`}
+              {tier === 'basic' ? 'Continue with Basic' : services.stripe ? `Upgrade to ${config.name}` : `Preview ${config.name}`}
             </Text>
           </TouchableOpacity>
         )}
@@ -153,8 +156,9 @@ export default function PremiumScreen() {
 
             <Text style={styles.mainHeadline}>Choose Your Plan</Text>
             <Text style={styles.subheadline}>
-              Start with a 7-day free trial. Advanced features are token-based.
+              Preview the plans. {DEMO_COPY.premium}
             </Text>
+            <DemoNotice message={DEMO_COPY.premium} />
 
             <View style={styles.currentStatus}>
               <View style={styles.statusRow}>

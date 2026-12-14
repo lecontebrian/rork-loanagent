@@ -5,6 +5,8 @@ import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { useProduct } from '@/contexts/ProductContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 
 export default function CreditReportScreen() {
   const router = useRouter();
@@ -28,6 +30,7 @@ export default function CreditReportScreen() {
           <View style={{ width: 44 }} />
         </View>
         <ScrollView contentContainerStyle={styles.content}>
+          <DemoNotice message={DEMO_COPY.score} />
           {!creditInfo ? (
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>No score on file</Text>

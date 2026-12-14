@@ -5,6 +5,8 @@ import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { BureauLink, useProduct } from '@/contexts/ProductContext';
 import { services } from '@/lib/config';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function CreditBureauScreen() {
@@ -60,6 +62,7 @@ export default function CreditBureauScreen() {
           <View style={{ width: 44 }} />
         </View>
         <ScrollView contentContainerStyle={styles.content}>
+          <DemoNotice message={DEMO_COPY.score} />
           <Text style={styles.intro}>
             Linking a bureau records it for offer matching and the credit report screen. It does not file disputes or pull a new file from the bureau.
           </Text>

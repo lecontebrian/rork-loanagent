@@ -4,6 +4,8 @@ import { ArrowLeft, CreditCard } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useProduct } from '@/contexts/ProductContext';
 import { services } from '@/lib/config';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
@@ -52,6 +54,7 @@ export default function PaymentMethodScreen() {
           <View style={{ width: 44 }} />
         </View>
         <ScrollView contentContainerStyle={styles.content}>
+          <DemoNotice message={DEMO_COPY.premium} />
           <Text style={styles.intro}>
             {services.stripe
               ? 'A Stripe publishable key is set. Charges still need a server to create payment intents. This list stores the last 4 digits only.'

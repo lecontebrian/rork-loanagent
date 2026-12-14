@@ -4,6 +4,8 @@ import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import ThemeBridge from "@/components/ThemeBridge";
+import { initErrorReporting } from "@/lib/errorReporting";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider } from "@/contexts/AppContext";
@@ -77,6 +79,7 @@ export default function RootLayout() {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    initErrorReporting();
     const timer = setTimeout(() => {
       setIsReady(true);
       SplashScreen.hideAsync();
@@ -96,11 +99,13 @@ export default function RootLayout() {
             <ErrorBoundary>
               <AppProvider>
                 <ProductProvider>
-                  <AffiliateProvider>
-                    <P2PWalletProvider>
-                      <RootLayoutNav />
-                    </P2PWalletProvider>
-                  </AffiliateProvider>
+                  <ThemeBridge>
+                    <AffiliateProvider>
+                      <P2PWalletProvider>
+                        <RootLayoutNav />
+                      </P2PWalletProvider>
+                    </AffiliateProvider>
+                  </ThemeBridge>
                 </ProductProvider>
               </AppProvider>
             </ErrorBoundary>

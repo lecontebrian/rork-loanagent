@@ -3,6 +3,9 @@ import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TrendingUp, Plus, FileText, Settings, ArrowRight, DollarSign, Activity, AlertCircle, ChevronRight, Zap, TrendingDown, Grid, Bell, Clock, Eye, Users, Brain, Wallet, Calculator, FolderLock, MapPin, Bot } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import Mark from '@/components/Mark';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import { ICON_SIZES, ICON_STROKE, PremiumIcon, PremiumIconContainer } from '@/components/PremiumIcon';
 import { useApp } from '@/contexts/AppContext';
 import { useAffiliate } from '@/contexts/AffiliateContext';
@@ -258,6 +261,7 @@ export default function DashboardScreen() {
                   </View>
                 </View>
                 <Text style={styles.creditScoreValue}>{creditInfo?.score || 0}</Text>
+                <Text style={styles.creditScoreSample}>Illustrative</Text>
                 <View style={styles.creditScoreLabelRow}>
                   <View style={[styles.creditScoreLabelDot, { backgroundColor: colors.white }]} />
                   <Text style={styles.creditScoreLabelText}>{creditScoreData.label}</Text>
@@ -269,7 +273,7 @@ export default function DashboardScreen() {
           {suggestedOffers.length > 0 && (
             <View style={styles.offersSection}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Top Suggested Offers</Text>
+                <Text style={styles.sectionTitle}>Sample offers</Text>
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => router.push('/loan-categories' as any)}
@@ -277,6 +281,7 @@ export default function DashboardScreen() {
                   <Text style={styles.viewAllText}>View All</Text>
                 </TouchableOpacity>
               </View>
+              <DemoNotice message={DEMO_COPY.offers} />
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -291,13 +296,9 @@ export default function DashboardScreen() {
                     activeOpacity={0.85}
                   >
                     <View style={styles.offerHeader}>
-                      <Image
-                        source={{ uri: offer.lender.logo }}
-                        style={styles.offerLenderLogo}
-                        resizeMode="contain"
-                      />
+                      <Mark name={offer.lender.name} size={48} />
                       <View style={styles.offerPrequalBadge}>
-                        <Text style={styles.offerPrequalText}>{offer.approvalLikelihood}% Match</Text>
+                        <Text style={styles.offerPrequalText}>Sample match {offer.approvalLikelihood}%</Text>
                       </View>
                     </View>
                     <Text style={styles.offerLenderName}>{offer.lender.name}</Text>
@@ -322,7 +323,7 @@ export default function DashboardScreen() {
                       activeOpacity={0.8}
                       onPress={() => router.push(`/application/questionnaire?offerId=${offer.id}&lenderName=${encodeURIComponent(offer.lender.name)}&amount=${offer.amount}&rate=${offer.interestRate}&term=${offer.termMonths}` as any)}
                     >
-                      <Text style={styles.offerApplyButtonText}>Apply Now</Text>
+                      <Text style={styles.offerApplyButtonText}>Preview application</Text>
                     </TouchableOpacity>
                   </TouchableOpacity>
                 ))}
@@ -338,6 +339,7 @@ export default function DashboardScreen() {
                   <ChevronRight color={colors.primary} size={22} strokeWidth={2} />
                 </TouchableOpacity>
               </View>
+              <DemoNotice flush message={DEMO_COPY.score} />
               <View style={styles.creditHealthCard}>
                 <View style={styles.creditFactorsGrid}>
                   <CreditFactorItem
@@ -382,11 +384,12 @@ export default function DashboardScreen() {
           {activeLoans.length > 0 && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Active Credit Accounts</Text>
+                <Text style={styles.sectionTitle}>Sample accounts</Text>
                 <TouchableOpacity activeOpacity={0.7}>
                   <Text style={styles.viewAllText}>View All</Text>
                 </TouchableOpacity>
               </View>
+              <DemoNotice flush message={DEMO_COPY.accounts} />
               <View style={styles.accountsList}>
                 {activeLoans.map((loan) => (
                   <ActiveLoanCard key={loan.id} loan={loan} />
@@ -409,11 +412,7 @@ export default function DashboardScreen() {
               >
                 <View style={styles.ongoingHeader}>
                   <View style={styles.ongoingLenderInfo}>
-                    <Image
-                      source={{ uri: applications[0].lender.logo }}
-                      style={styles.ongoingLenderLogo}
-                      resizeMode="contain"
-                    />
+                    <Mark name={applications[0].lender.name} size={44} />
                     <View>
                       <Text style={styles.ongoingLenderName}>{applications[0].lender.name}</Text>
                       <Text style={styles.ongoingLoanType}>{applications[0].loanType.toUpperCase()}</Text>
@@ -499,11 +498,7 @@ export default function DashboardScreen() {
                   >
                     <View style={styles.applicationHeader}>
                       <View style={styles.applicationLenderInfo}>
-                        <Image
-                          source={{ uri: app.lender.logo }}
-                          style={styles.applicationLenderLogo}
-                          resizeMode="contain"
-                        />
+                        <Mark name={app.lender.name} size={36} />
                         <View>
                           <Text style={styles.applicationLender}>{app.lender.name}</Text>
                           <Text style={styles.applicationType}>{app.loanType.toUpperCase()}</Text>
@@ -608,11 +603,7 @@ export default function DashboardScreen() {
                   >
                     <View style={styles.pendingCardHeader}>
                       <View style={styles.pendingLenderInfo}>
-                        <Image
-                          source={{ uri: app.lender.logo }}
-                          style={styles.pendingLenderLogo}
-                          resizeMode="contain"
-                        />
+                        <Mark name={app.lender.name} size={44} />
                         <View>
                           <Text style={styles.pendingLenderName}>{app.lender.name}</Text>
                           <Text style={styles.pendingLoanType}>{app.loanType.toUpperCase()} LOAN</Text>
@@ -805,11 +796,7 @@ function ActiveLoanCard({ loan }: { loan: any }) {
     <View style={styles.accountCard}>
       <View style={styles.accountHeader}>
         <View style={styles.accountInfo}>
-          <Image
-            source={{ uri: loan.lender.logo }}
-            style={styles.accountLogo}
-            resizeMode="contain"
-          />
+          <Mark name={loan.lender.name} size={40} />
           <View>
             <Text style={styles.accountLender}>{loan.lender.name}</Text>
             <Text style={styles.accountType}>{loan.loanType.toUpperCase()} LOAN</Text>
@@ -875,7 +862,7 @@ const styles = StyleSheet.create({
   ongoingSection: { marginHorizontal: 28, marginBottom: 24 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   ongoingSectionTitle: { fontSize: 22, fontWeight: '700' as const, color: colors.text },
-  viewAllText: { fontSize: 15, fontWeight: '500' as const, color: colors.white },
+  viewAllText: { fontSize: 15, fontWeight: '500' as const, color: colors.secondary },
   ongoingCard: { padding: 24, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.border },
   ongoingHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   ongoingLenderInfo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -943,7 +930,8 @@ const styles = StyleSheet.create({
   creditScoreIconBg: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   creditTrendPill: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.2)' },
   creditTrendPillText: { fontSize: 11, fontWeight: '700' as const, color: colors.white },
-  creditScoreValue: { fontSize: 44, fontWeight: '800' as const, color: colors.white, marginBottom: 8 },
+  creditScoreValue: { fontSize: 44, fontWeight: '800' as const, color: colors.white, marginBottom: 2 },
+  creditScoreSample: { fontSize: 12, fontWeight: '700' as const, color: colors.white, letterSpacing: 0.4, marginBottom: 8, opacity: 0.9 },
   creditScoreLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   creditScoreLabelDot: { width: 6, height: 6, borderRadius: 3 },
   creditScoreLabelText: { fontSize: 11, fontWeight: '700' as const, color: 'rgba(255,255,255,0.9)' },

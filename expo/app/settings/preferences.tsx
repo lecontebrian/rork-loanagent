@@ -125,6 +125,7 @@ export default function AppPreferencesScreen() {
                   showDivider
                 />
               </View>
+              <Text style={styles.appearanceHint}>Theme and text size apply across the app.</Text>
             </View>
 
             <View style={styles.section}>
@@ -249,6 +250,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     letterSpacing: 0.5,
     marginBottom: 12,
+  },
+  appearanceHint: {
+    marginTop: 10,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textSecondary,
   },
   settingsGroup: {
     backgroundColor: colors.surface,

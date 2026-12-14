@@ -6,6 +6,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp, SubscriptionTier } from '@/contexts/AppContext';
 import { TIER_CONFIG } from '@/constants/premium';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 
 const TOKEN_BENEFITS = [
   {
@@ -135,6 +137,7 @@ export default function SubscriptionScreen() {
               <Text style={styles.subtitle}>
                 Unlock powerful tools that help you save money, track loans, and make smarter decisions.
               </Text>
+              <DemoNotice message={DEMO_COPY.premium} />
             </View>
 
             <View style={styles.tierCardsContainer}>

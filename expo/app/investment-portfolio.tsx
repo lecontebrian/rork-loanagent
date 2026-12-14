@@ -20,6 +20,8 @@ import {
   Bell
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { portfolioDataMap } from '@/constants/portfolioData';
@@ -81,6 +83,7 @@ export default function InvestmentPortfolioScreen() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+          <DemoNotice message={DEMO_COPY.invest} />
           <Animated.View style={{ opacity: fadeAnim, transform: [{ scale: scaleAnim }] }}>
             <LinearGradient colors={data.gradient} style={styles.heroCard} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
               <View style={styles.heroIcon}>

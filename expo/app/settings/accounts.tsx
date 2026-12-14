@@ -5,6 +5,8 @@ import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { useProduct } from '@/contexts/ProductContext';
 import { services } from '@/lib/config';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -72,6 +74,7 @@ export default function ConnectedAccountsScreen() {
         </View>
 
         <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+          <DemoNotice message={DEMO_COPY.bank} />
           <View style={styles.content}>
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>BANKING</Text>
@@ -96,7 +99,7 @@ export default function ConnectedAccountsScreen() {
                   </View>
                   <View style={styles.addTextContainer}>
                     <Text style={styles.addTitle}>Connect Bank Account</Text>
-                    <Text style={styles.addSubtitle}>Securely link your bank via Plaid</Text>
+                    <Text style={styles.addSubtitle}>Save a demo checking account on this device</Text>
                   </View>
                 </TouchableOpacity>
               )}
