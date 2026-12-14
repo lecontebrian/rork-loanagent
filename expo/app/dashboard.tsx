@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Animated, Dimensions, type DimensionValue } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Dimensions, type DimensionValue } from 'react-native';
+import BrandEmblem from '@/components/BrandEmblem';
 import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TrendingUp, Plus, FileText, Settings, ArrowRight, DollarSign, Activity, AlertCircle, ChevronRight, Zap, TrendingDown, Grid, Bell, Clock, Eye, Users, Brain, Wallet, Calculator, FolderLock, MapPin, Bot } from 'lucide-react-native';
@@ -152,11 +153,7 @@ export default function DashboardScreen() {
         <ScrollView showsVerticalScrollIndicator={false} bounces={true} contentContainerStyle={{ paddingTop: insets.top }}>
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <Image
-                source={{ uri: 'https://r2-pub.rork.com/generated-images/4a376767-2249-4ad3-b355-e8b852b56f24.png' }}
-                style={styles.headerLogo}
-                resizeMode="contain"
-              />
+              <BrandEmblem size={48} />
               <View>
                 <Text style={styles.greeting}>Welcome back</Text>
                 <Text style={styles.name}>{userProfile?.firstName || 'User'}</Text>

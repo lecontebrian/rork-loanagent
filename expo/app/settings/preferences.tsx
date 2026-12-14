@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { ArrowLeft, Palette, Globe, Type, Volume2, Vibrate } from 'lucide-react-native';
+import { ArrowLeft, Globe, Type, Volume2, Vibrate } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useProduct } from '@/contexts/ProductContext';
 import React from 'react';
@@ -10,13 +10,7 @@ export default function AppPreferencesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { preferences, updatePreferences } = useProduct();
-  const { theme, language, currency, textSize, soundEffects, haptics } = preferences;
-
-  const handleThemeChange = () => {
-    const order = ['system', 'light', 'dark'] as const;
-    const next = order[(order.indexOf(theme) + 1) % order.length];
-    updatePreferences({ theme: next });
-  };
+  const { language, currency, textSize, soundEffects, haptics } = preferences;
 
   const handleLanguageChange = () => {
     Alert.alert(
@@ -48,12 +42,6 @@ export default function AppPreferencesScreen() {
     const order = ['small', 'medium', 'large'] as const;
     const next = order[(order.indexOf(textSize) + 1) % order.length];
     updatePreferences({ textSize: next });
-  };
-
-  const getThemeLabel = () => {
-    if (theme === 'light') return 'Light';
-    if (theme === 'dark') return 'Dark';
-    return 'System Default';
   };
 
   const getLanguageLabel = () => {
@@ -98,20 +86,13 @@ export default function AppPreferencesScreen() {
               <Text style={styles.sectionTitle}>APPEARANCE</Text>
               <View style={styles.settingsGroup}>
                 <SelectItem
-                  icon={<Palette color={colors.primary} size={20} strokeWidth={2} />}
-                  title="Theme"
-                  value={getThemeLabel()}
-                  onPress={handleThemeChange}
-                />
-                <SelectItem
                   icon={<Type color={colors.primary} size={20} strokeWidth={2} />}
                   title="Text Size"
                   value={getTextSizeLabel()}
                   onPress={handleTextSizeChange}
-                  showDivider
                 />
               </View>
-              <Text style={styles.appearanceHint}>Theme and text size apply across the app.</Text>
+              <Text style={styles.appearanceHint}>Text size applies across the app.</Text>
             </View>
 
             <View style={styles.section}>

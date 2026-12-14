@@ -13,6 +13,7 @@ import OfferExplanation from '@/components/OfferExplanation';
 import Mark from '@/components/Mark';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
+import { MotionCard } from '@/components/ScreenEnter';
 
 export default function LoanOffersScreen() {
   const router = useRouter();
@@ -163,7 +164,7 @@ export default function LoanOffersScreen() {
 
             <View style={styles.offersList}>
               {offers.map((offer, index) => (
-                <View key={offer.id} style={styles.offerCard}>
+                <MotionCard key={offer.id} index={index} style={styles.offerCard}>
                   {index === 0 && (
                     <LinearGradient
                       colors={['#FF9F0A', '#FF6D00']}
@@ -254,7 +255,7 @@ export default function LoanOffersScreen() {
                       </View>
                     )}
                   </TouchableOpacity>
-                </View>
+                </MotionCard>
               ))}
             </View>
             <View style={{ height: 40 }} />

@@ -1,10 +1,27 @@
 /**
- * Live theme state. Style values read this at render time so light/dark
- * and text size apply across screens that use the shared color tokens.
+ * Four review themes. Screens read these tokens at render time.
+ * Backgrounds are only #000000 or #FFFFFF. Green is the accent.
  */
 export type ColorScheme = 'light' | 'dark';
 export type TextSizeSetting = 'small' | 'medium' | 'large';
-export type ThemePreference = 'system' | ColorScheme;
+export type ThemePreference = 'system' | ColorScheme | VisualThemeId;
+export type VisualThemeId = 'emerald-glass' | 'obsidian-mono' | 'clean-white' | 'holo-lime';
+
+export const VISUAL_THEMES: readonly VisualThemeId[] = [
+  'emerald-glass',
+  'obsidian-mono',
+  'clean-white',
+  'holo-lime',
+];
+
+export function isVisualTheme(value: string | null | undefined): value is VisualThemeId {
+  return (
+    value === 'emerald-glass' ||
+    value === 'obsidian-mono' ||
+    value === 'clean-white' ||
+    value === 'holo-lime'
+  );
+}
 
 export interface ShadowStyle {
   shadowColor: string;
@@ -50,6 +67,8 @@ export interface Palette {
   borderSecondary: string;
   white: string;
   black: string;
+  link: string;
+  onPrimary: string;
   overlay: string;
   overlayLight: string;
   overlayHeavy: string;
@@ -82,178 +101,308 @@ export interface Palette {
   glassBorder: string;
 }
 
-const brand = {
-  primary: '#19c534',
-  primaryDark: '#15a82b',
-  primaryLight: '#3dd657',
-  secondary: '#1D9BF0',
-  secondaryDark: '#1A8CD8',
-  secondaryLight: '#4DB8FF',
-  accent: '#FFD400',
-  accentDark: '#E6BE00',
-  accentLight: '#FFE34D',
-  success: '#19c534',
-  warning: '#FFD400',
-  error: '#F4212E',
-  info: '#1D9BF0',
-  white: '#FFFFFF',
-  black: '#000000',
-  creditExcellent: '#19c534',
-  creditGood: '#3dd657',
-  creditFair: '#FFD400',
-  creditPoor: '#F4212E',
-  gradients: {
-    primary: ['#19c534', '#15a82b'] as const,
-    secondary: ['#1D9BF0', '#1A8CD8'] as const,
-    accent: ['#FFD400', '#E6BE00'] as const,
-    premium: ['#19c534', '#1D9BF0'] as const,
-    ocean: ['#1D9BF0', '#4DB8FF'] as const,
-    sunset: ['#FFD400', '#F4212E'] as const,
-    modern: ['#19c534', '#1D9BF0', '#FFD400'] as const,
-    apple: ['#19c534', '#3dd657'] as const,
+export interface MotionProfile {
+  durationScale: number;
+  enterMs: number;
+  staggerMs: number;
+  enterX: number;
+  enterY: number;
+  pressScale: number;
+  spring: boolean;
+  tension: number;
+  friction: number;
+  ringMs: number;
+  nav: 'fade' | 'fade_from_bottom' | 'slide_from_right' | 'none';
+  navMs: number;
+  glow: number;
+}
+
+interface ThemeMetrics {
+  scheme: ColorScheme;
+  typeScale: number;
+  radius: number;
+  space: number;
+  tracking: number;
+  fontFamily?: string;
+  backdrop: string;
+}
+
+const GREEN = '#00A651';
+const GREEN_GLOW = '#2BE07A';
+const GREEN_PRESSED = '#007A3B';
+const BLACK = '#000000';
+const WHITE = '#FFFFFF';
+
+const shadow = (
+  color: string,
+  opacity: number,
+  radius: number,
+  elevation: number,
+  height = 2,
+): ShadowStyle => ({
+  shadowColor: color,
+  shadowOffset: { width: 0, height },
+  shadowOpacity: opacity,
+  shadowRadius: radius,
+  elevation,
+});
+
+function paletteFor(theme: VisualThemeId): Palette {
+  const dark = theme !== 'clean-white';
+  const holo = theme === 'holo-lime';
+  const glass = theme === 'emerald-glass';
+  const mono = theme === 'obsidian-mono';
+  const text = dark ? WHITE : '#0A0A0A';
+  const textSecondary = dark ? '#A9B4C4' : '#42484F';
+  const textMuted = '#6E7681';
+  const link = dark ? GREEN_GLOW : GREEN_PRESSED;
+  const surface = glass
+    ? 'rgba(255, 255, 255, 0.06)'
+    : dark
+      ? BLACK
+      : WHITE;
+  const border = holo
+    ? 'rgba(43, 224, 122, 0.45)'
+    : glass
+      ? 'rgba(255, 255, 255, 0.10)'
+      : dark
+        ? '#24272B'
+        : '#D9E4F5';
+  const glow = holo ? 0.55 : glass ? 0.28 : 0;
+  const cardShadow = dark
+    ? shadow(holo || glass ? GREEN_GLOW : BLACK, glow, holo ? 18 : 14, holo ? 8 : 2, 0)
+    : shadow('#0A0A0A', 0.06, 16, 2, 8);
+
+  return {
+    primary: GREEN,
+    primaryDark: GREEN_PRESSED,
+    primaryLight: GREEN_GLOW,
+    primaryTint: dark ? 'rgba(43, 224, 122, 0.14)' : 'rgba(0, 166, 81, 0.10)',
+    secondary: dark ? '#2BC4DC' : '#0F8094',
+    secondaryDark: '#0F8094',
+    secondaryLight: '#2BC4DC',
+    secondaryTint: dark ? '#061B1F' : '#E6F8FB',
+    accent: dark ? '#A78BFA' : '#6D4FE0',
+    accentDark: '#6D4FE0',
+    accentLight: '#A78BFA',
+    accentTint: dark ? '#171323' : '#F4F1FE',
+    success: GREEN,
+    successLight: dark ? 'rgba(0, 166, 81, 0.16)' : 'rgba(0, 166, 81, 0.10)',
+    warning: dark ? '#F5B83D' : '#8A5A00',
+    warningLight: dark ? '#221A09' : '#FEF6E8',
+    error: dark ? '#FF5C6C' : '#C2273A',
+    errorLight: dark ? '#240D0F' : '#FFEBED',
+    info: dark ? '#2BC4DC' : '#0F8094',
+    infoLight: dark ? '#061B1F' : '#E6F8FB',
+    background: dark ? BLACK : WHITE,
+    backgroundElevated: dark ? BLACK : WHITE,
+    surface,
+    surfaceLight: glass ? 'rgba(255, 255, 255, 0.09)' : surface,
+    surfaceSecondary: glass ? 'rgba(255, 255, 255, 0.04)' : surface,
+    surfaceTertiary: mono ? '#141618' : glass ? 'rgba(255, 255, 255, 0.12)' : surface,
+    text,
+    textSecondary,
+    textTertiary: textMuted,
+    textQuaternary: dark ? '#42484F' : '#A9B4C4',
+    border,
+    borderLight: dark ? 'rgba(255, 255, 255, 0.08)' : '#EDEFF2',
+    borderSecondary: dark ? '#24272B' : '#D9E4F5',
+    white: WHITE,
+    black: BLACK,
+    link,
+    onPrimary: BLACK,
+    overlay: dark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(10, 10, 10, 0.4)',
+    overlayLight: dark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(10, 10, 10, 0.06)',
+    overlayHeavy: 'rgba(0, 0, 0, 0.72)',
+    appleGreen: GREEN,
+    appleGreenDark: GREEN_PRESSED,
+    appleGreenLight: dark ? 'rgba(43, 224, 122, 0.16)' : 'rgba(0, 166, 81, 0.12)',
+    creditExcellent: GREEN,
+    creditGood: dark ? GREEN_GLOW : GREEN_PRESSED,
+    creditFair: dark ? '#F5B83D' : '#8A5A00',
+    creditPoor: dark ? '#FF5C6C' : '#C2273A',
+    demoBackground: dark ? '#141618' : '#F7F7F7',
+    demoText: dark ? '#A9B4C4' : '#42484F',
+    demoBorder: border,
+    gradients: {
+      primary: [GREEN, GREEN_PRESSED],
+      secondary: [dark ? '#2BC4DC' : '#0F8094', dark ? '#0F8094' : '#2BC4DC'],
+      accent: [dark ? '#A78BFA' : '#6D4FE0', dark ? '#6D4FE0' : '#A78BFA'],
+      dark: [dark ? BLACK : WHITE, dark ? BLACK : WHITE],
+      premium: [GREEN, dark ? '#A78BFA' : '#6D4FE0'],
+      ocean: [dark ? '#2BC4DC' : '#0F8094', GREEN],
+      sunset: [dark ? '#F5B83D' : '#8A5A00', dark ? '#FF5C6C' : '#C2273A'],
+      hero: [dark ? BLACK : WHITE, dark ? BLACK : WHITE],
+      modern: [GREEN, dark ? GREEN_GLOW : GREEN_PRESSED, dark ? '#2BC4DC' : '#0F8094'],
+      apple: [GREEN, GREEN_GLOW],
+    },
+    shadow: cardShadow,
+    shadowMedium: dark
+      ? shadow(holo ? GREEN_GLOW : BLACK, holo ? 0.4 : glass ? 0.22 : 0, holo ? 22 : 18, holo ? 10 : 3)
+      : shadow('#0A0A0A', 0.08, 20, 3, 10),
+    shadowStrong: dark
+      ? shadow(GREEN_GLOW, holo ? 0.65 : glass ? 0.35 : 0, holo ? 28 : 24, holo ? 12 : 4)
+      : shadow('#0A0A0A', 0.1, 24, 4, 12),
+    glassBackground: surface,
+    glassBorder: border,
+  };
+}
+
+const METRICS: Record<VisualThemeId, ThemeMetrics> = {
+  'emerald-glass': {
+    scheme: 'dark',
+    typeScale: 1,
+    radius: 1.18,
+    space: 1.08,
+    tracking: -0.15,
+    backdrop: 'blur(16px)',
+  },
+  'obsidian-mono': {
+    scheme: 'dark',
+    typeScale: 0.94,
+    radius: 1,
+    space: 0.9,
+    tracking: 0.7,
+    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    backdrop: 'none',
+  },
+  'clean-white': {
+    scheme: 'light',
+    typeScale: 1.04,
+    radius: 1.08,
+    space: 1.14,
+    tracking: 0,
+    backdrop: 'none',
+  },
+  'holo-lime': {
+    scheme: 'dark',
+    typeScale: 1.06,
+    radius: 1.04,
+    space: 1,
+    tracking: 0.85,
+    backdrop: 'none',
   },
 };
 
-export const darkPalette: Palette = {
-  ...brand,
-  primaryTint: 'rgba(25, 197, 52, 0.1)',
-  secondaryTint: 'rgba(29, 155, 240, 0.1)',
-  accentTint: 'rgba(255, 212, 0, 0.1)',
-  successLight: 'rgba(25, 197, 52, 0.15)',
-  warningLight: 'rgba(255, 212, 0, 0.15)',
-  errorLight: 'rgba(244, 33, 46, 0.15)',
-  infoLight: 'rgba(29, 155, 240, 0.12)',
-  background: '#000000',
-  backgroundElevated: '#16181C',
-  surface: '#16181C',
-  surfaceLight: '#1C1F26',
-  surfaceSecondary: '#202327',
-  surfaceTertiary: '#2F3336',
-  text: '#E7E9EA',
-  textSecondary: '#71767B',
-  textTertiary: '#545A60',
-  textQuaternary: '#3E4347',
-  border: '#2F3336',
-  borderLight: '#202327',
-  borderSecondary: '#3E4347',
-  overlay: 'rgba(91, 112, 131, 0.4)',
-  overlayLight: 'rgba(91, 112, 131, 0.2)',
-  overlayHeavy: 'rgba(0, 0, 0, 0.8)',
-  appleGreen: '#19c534',
-  appleGreenDark: '#15a82b',
-  appleGreenLight: '#E7F9F0',
-  demoBackground: '#3A3008',
-  demoText: '#FFE7A3',
-  demoBorder: '#A68412',
-  gradients: {
-    ...brand.gradients,
-    dark: ['#000000', '#16181C'],
-    hero: ['#000000', '#16181C'],
+const MOTION: Record<VisualThemeId, MotionProfile> = {
+  'emerald-glass': {
+    durationScale: 1.05,
+    enterMs: 560,
+    staggerMs: 72,
+    enterX: 0,
+    enterY: 18,
+    pressScale: 0.985,
+    spring: false,
+    tension: 48,
+    friction: 12,
+    ringMs: 980,
+    nav: 'fade_from_bottom',
+    navMs: 420,
+    glow: 0.35,
   },
-  shadow: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 1,
+  'obsidian-mono': {
+    durationScale: 0.42,
+    enterMs: 160,
+    staggerMs: 26,
+    enterX: 0,
+    enterY: 0,
+    pressScale: 1,
+    spring: false,
+    tension: 90,
+    friction: 16,
+    ringMs: 240,
+    nav: 'fade',
+    navMs: 140,
+    glow: 0,
   },
-  shadowMedium: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 3,
+  'clean-white': {
+    durationScale: 1.3,
+    enterMs: 700,
+    staggerMs: 96,
+    enterX: 0,
+    enterY: 8,
+    pressScale: 0.992,
+    spring: false,
+    tension: 36,
+    friction: 14,
+    ringMs: 1200,
+    nav: 'fade',
+    navMs: 480,
+    glow: 0,
   },
-  shadowStrong: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 6,
+  'holo-lime': {
+    durationScale: 0.7,
+    enterMs: 280,
+    staggerMs: 36,
+    enterX: 26,
+    enterY: 0,
+    pressScale: 0.94,
+    spring: true,
+    tension: 190,
+    friction: 8,
+    ringMs: 460,
+    nav: 'slide_from_right',
+    navMs: 240,
+    glow: 0.7,
   },
-  glassBackground: 'rgba(22, 24, 28, 0.72)',
-  glassBorder: 'rgba(47, 51, 54, 0.5)',
 };
 
-export const lightPalette: Palette = {
-  ...brand,
-  primaryDark: '#128224',
-  primaryTint: 'rgba(25, 197, 52, 0.12)',
-  secondaryTint: 'rgba(29, 155, 240, 0.12)',
-  accentTint: 'rgba(255, 212, 0, 0.2)',
-  successLight: 'rgba(25, 197, 52, 0.12)',
-  warningLight: 'rgba(255, 212, 0, 0.28)',
-  errorLight: 'rgba(244, 33, 46, 0.1)',
-  infoLight: 'rgba(29, 155, 240, 0.1)',
-  background: '#F4F6F8',
-  backgroundElevated: '#FFFFFF',
-  surface: '#FFFFFF',
-  surfaceLight: '#F7F8FA',
-  surfaceSecondary: '#EEF1F4',
-  surfaceTertiary: '#E2E6EB',
-  text: '#0F1419',
-  textSecondary: '#536471',
-  textTertiary: '#5C6770',
-  textQuaternary: '#6E767D',
-  border: '#D7DDE3',
-  borderLight: '#E8EDF1',
-  borderSecondary: '#C5CED6',
-  overlay: 'rgba(15, 20, 25, 0.4)',
-  overlayLight: 'rgba(15, 20, 25, 0.12)',
-  overlayHeavy: 'rgba(15, 20, 25, 0.72)',
-  appleGreen: '#19c534',
-  appleGreenDark: '#128224',
-  appleGreenLight: '#E7F9F0',
-  demoBackground: '#FFF6D6',
-  demoText: '#3D2E00',
-  demoBorder: '#C4A000',
-  gradients: {
-    ...brand.gradients,
-    dark: ['#F4F6F8', '#FFFFFF'],
-    hero: ['#F4F6F8', '#FFFFFF'],
-  },
-  shadow: {
-    shadowColor: '#0F1419',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  shadowMedium: {
-    shadowColor: '#0F1419',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  shadowStrong: {
-    shadowColor: '#0F1419',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  glassBackground: 'rgba(255, 255, 255, 0.9)',
-  glassBorder: 'rgba(15, 20, 25, 0.08)',
+const PALETTES: Record<VisualThemeId, Palette> = {
+  'emerald-glass': paletteFor('emerald-glass'),
+  'obsidian-mono': paletteFor('obsidian-mono'),
+  'clean-white': paletteFor('clean-white'),
+  'holo-lime': paletteFor('holo-lime'),
 };
+
+export const darkPalette = PALETTES['emerald-glass'];
+export const lightPalette = PALETTES['clean-white'];
 
 type ThemeState = {
-  scheme: ColorScheme;
+  theme: VisualThemeId;
   textScale: number;
+  reduced: boolean;
 };
 
-let state: ThemeState = { scheme: 'dark', textScale: 1 };
+let state: ThemeState = { theme: 'emerald-glass', textScale: 1, reduced: false };
+
+export function getVisualTheme(): VisualThemeId {
+  return state.theme;
+}
 
 export function getScheme(): ColorScheme {
-  return state.scheme;
+  return METRICS[state.theme].scheme;
 }
 
 export function getTextScale(): number {
   return state.textScale;
 }
 
+export function getReducedMotion(): boolean {
+  return state.reduced;
+}
+
 export function getPalette(): Palette {
-  return state.scheme === 'light' ? lightPalette : darkPalette;
+  return PALETTES[state.theme];
+}
+
+export function getMotion(): MotionProfile {
+  if (state.reduced) {
+    return {
+      ...MOTION[state.theme],
+      durationScale: 0,
+      enterMs: 0,
+      staggerMs: 0,
+      enterX: 0,
+      enterY: 0,
+      pressScale: 1,
+      spring: false,
+      ringMs: 0,
+      nav: 'none',
+      navMs: 0,
+      glow: 0,
+    };
+  }
+  return MOTION[state.theme];
 }
 
 export function textScaleFor(size: TextSizeSetting): number {
@@ -266,15 +415,106 @@ export function resolveScheme(
   preference: ThemePreference,
   system: ColorScheme | null | undefined,
 ): ColorScheme {
-  if (preference === 'light' || preference === 'dark') return preference;
+  if (preference === 'light' || preference === 'clean-white') return 'light';
+  if (preference === 'dark' || preference === 'emerald-glass' || preference === 'obsidian-mono' || preference === 'holo-lime') {
+    return 'dark';
+  }
   return system === 'light' ? 'light' : 'dark';
 }
 
-/** Scales an authored font size or line height by the in-app text size. */
-export function scaleFont(size: number): number {
-  return Math.round(size * state.textScale * 100) / 100;
+export function resolveVisualTheme(
+  _preference?: ThemePreference,
+  _system?: ColorScheme | null,
+): VisualThemeId {
+  return 'emerald-glass';
 }
 
-export function applyAppearance(scheme: ColorScheme, textScale: number): void {
-  state = { scheme, textScale };
+export function scaleFont(size: number): number {
+  return Math.round(size * state.textScale * METRICS[state.theme].typeScale * 100) / 100;
+}
+
+export function themeRadius(size: number): number {
+  if (size >= 100 || size >= 40 || size <= 3) return size;
+  if (state.theme === 'obsidian-mono') return Math.min(size, 2);
+  return Math.round(size * METRICS[state.theme].radius);
+}
+
+export function themeSpace(size: number): number {
+  if (size <= 1) return size;
+  return Math.round(size * METRICS[state.theme].space);
+}
+
+export function themeTracking(size: number): number {
+  return Math.round((size + METRICS[state.theme].tracking) * 100) / 100;
+}
+
+export function themeWeight(weight: string | number): string {
+  const value = String(weight);
+  if (state.theme === 'obsidian-mono') {
+    if (value === '800' || value === '900' || value === 'bold' || value === '700') return '500';
+    if (value === '600') return '500';
+    return '400';
+  }
+  if (state.theme === 'clean-white') {
+    if (value === '900' || value === '800') return '700';
+    return value;
+  }
+  if (state.theme === 'holo-lime') {
+    if (value === '400' || value === 'normal' || value === '500') return '600';
+    if (value === '600') return '700';
+    return value;
+  }
+  return value;
+}
+
+export function themeDuration(ms: number): number {
+  if (state.reduced) return 0;
+  return Math.max(0, Math.round(ms * MOTION[state.theme].durationScale));
+}
+
+export function themeFont(): string | undefined {
+  return METRICS[state.theme].fontFamily;
+}
+
+export function themeCase(fontSize: number): 'uppercase' | 'none' {
+  if (state.theme === 'holo-lime' && fontSize <= 13) return 'uppercase';
+  if (state.theme === 'obsidian-mono' && fontSize <= 12) return 'uppercase';
+  return 'none';
+}
+
+export function themeBackdrop(): string {
+  return METRICS[state.theme].backdrop;
+}
+
+/** Obsidian keeps green for buttons and rings. Icons go monochrome. */
+export function iconTone(color: string): string {
+  if (state.theme !== 'obsidian-mono') return color;
+  const palette = getPalette();
+  if (color === palette.primary || color === palette.primaryLight || color === palette.link) {
+    return palette.text;
+  }
+  return color;
+}
+
+export function themeLabel(theme: VisualThemeId): string {
+  if (theme === 'emerald-glass') return 'Emerald Glass';
+  if (theme === 'obsidian-mono') return 'Obsidian Mono';
+  if (theme === 'clean-white') return 'Clean White';
+  return 'Holo Lime';
+}
+
+export function applyAppearance(
+  themeOrScheme: ThemePreference | ColorScheme,
+  textScale: number,
+  reduced = false,
+): void {
+  state = {
+    theme: 'emerald-glass',
+    textScale,
+    reduced,
+  };
+}
+
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  applyAppearance('emerald-glass', 1, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }

@@ -7,7 +7,7 @@ import { supportReply } from '@/lib/localAdvisor';
 const STORAGE_KEY = '@loanagent_product';
 
 export interface Preferences {
-  theme: 'system' | 'light' | 'dark';
+  theme: 'system' | 'light' | 'dark' | 'emerald-glass' | 'obsidian-mono' | 'clean-white' | 'holo-lime';
   language: 'english' | 'spanish' | 'french';
   currency: 'usd' | 'eur' | 'gbp';
   textSize: 'small' | 'medium' | 'large';

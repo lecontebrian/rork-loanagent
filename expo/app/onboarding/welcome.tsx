@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   Animated,
   ScrollView,
-  Image,
   Dimensions,
 } from "react-native";
+import OnboardingMotion from "@/components/OnboardingMotion";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowRight, ChevronLeft } from "lucide-react-native";
@@ -24,7 +24,8 @@ const LOAN_CATEGORIES = [
   { label: 'Refinance', mark: 'RE' },
 ];
 
-const { width } = Dimensions.get("window");
+const { width: windowWidth } = Dimensions.get("window");
+const width = Math.min(windowWidth, 480);
 
 const ONBOARDING_SCREENS = [
   {
@@ -133,7 +134,7 @@ export default function WelcomeScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <LinearGradient
-        colors={ONBOARDING_SCREENS[currentIndex].gradient as [string, string]}
+        colors={[colors.background, colors.background]}
         style={StyleSheet.absoluteFillObject}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -184,13 +185,7 @@ export default function WelcomeScreen() {
           >
             <View style={styles.slideContent}>
               {index === 0 ? (
-                <View style={styles.welcomeLogoContainer}>
-                  <Image
-                    source={{ uri: 'https://r2-pub.rork.com/generated-images/4a376767-2249-4ad3-b355-e8b852b56f24.png' }}
-                    style={styles.logoImage}
-                    resizeMode="contain"
-                  />
-                </View>
+                <OnboardingMotion active={currentIndex === 0} />
               ) : (
                 <View style={styles.iconContainer}>
                   <Text style={styles.iconEmoji}>{screen.icon}</Text>
@@ -353,7 +348,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
+    padding: 0,
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.8,

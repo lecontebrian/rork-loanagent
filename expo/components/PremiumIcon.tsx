@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import { iconTone } from '@/lib/theme/runtime';
 
 export const ICON_SIZES = {
   tab: 22,
@@ -57,7 +58,8 @@ const toneBackgrounds: Record<IconTone, string> = {
 };
 
 export function PremiumIcon({ icon: Icon, size = ICON_SIZES.action, color = colors.text, strokeWidth = ICON_STROKE.regular, filled = false, testID }: PremiumIconProps) {
-  return <Icon color={color} size={size} strokeWidth={strokeWidth} fill={filled ? color : 'none'} testID={testID} />;
+  const tone = iconTone(color);
+  return <Icon color={tone} size={size} strokeWidth={strokeWidth} fill={filled ? tone : 'none'} testID={testID} />;
 }
 
 export function PremiumIconContainer({

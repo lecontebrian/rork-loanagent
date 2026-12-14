@@ -1,6 +1,7 @@
 import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
 import colors from '@/constants/colors';
 import { DEMO_COPY } from '@/lib/serviceMode';
+import ScoreRing from '@/components/ScoreRing';
 
 export default function HomeHero({
   score,
@@ -23,7 +24,7 @@ export default function HomeHero({
       <View style={styles.row}>
         <View style={styles.block}>
           <Text style={styles.label}>Illustrative score</Text>
-          <Text style={styles.value}>{score ?? '—'}</Text>
+          <ScoreRing score={score} size={116} />
           <Text style={styles.meta}>{scoreLabel}</Text>
         </View>
         <View style={styles.block}>

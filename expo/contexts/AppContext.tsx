@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { UserProfile, CreditInfo, LoanApplication, ActiveLoan, LoanOffer } from '@/types';
 import { lenders } from '@/mocks/loanData';
 import { pullWorkspace, pushWorkspace } from '@/lib/supabaseSync';
+import { isReviewMode, reviewCredit, reviewProfile } from '@/lib/theme/review';
 
 export type SubscriptionTier = 'basic' | 'plus' | 'pro';
 
@@ -177,9 +178,13 @@ export const [AppProvider, useApp] = createContextHook((): AppState => {
       }
     } catch (error) {
       console.error('Failed to pull workspace:', error);
-    } finally {
-      setIsLoading(false);
     }
+    if (isReviewMode()) {
+      setUserProfileState((current) => current ?? reviewProfile);
+      setCreditInfoState((current) => current ?? reviewCredit);
+      setHasRatedApp(true);
+    }
+    setIsLoading(false);
   }, [getSampleActiveLoans]);
 
   useEffect(() => {

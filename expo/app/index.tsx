@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useApp } from '@/contexts/AppContext';
 import { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Image, Platform } from 'react-native';
+import { View, Text, StyleSheet, Animated, Platform } from 'react-native';
+import BrandEmblem from '@/components/BrandEmblem';
 import { LinearGradient } from 'expo-linear-gradient';
 import colors from '@/constants/colors';
 
@@ -29,7 +30,8 @@ export default function IndexScreen() {
   }, [fadeAnim, scaleAnim]);
 
   useEffect(() => {
-    if (!isLoading) {
+    const reviewHold = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('review') === '1';
+    if (!isLoading && !reviewHold) {
       setTimeout(() => {
         if (isOnboarded) {
           router.replace('/dashboard' as any);
@@ -43,7 +45,7 @@ export default function IndexScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#000000', '#16181C', '#000000']}
+        colors={[colors.background, colors.background, colors.background]}
         style={StyleSheet.absoluteFillObject}
       />
       
@@ -57,11 +59,7 @@ export default function IndexScreen() {
         ]}
       >
         <View style={styles.logoWrapper}>
-          <Image
-            source={{ uri: 'https://r2-pub.rork.com/generated-images/4a376767-2249-4ad3-b355-e8b852b56f24.png' }}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+          <BrandEmblem size={100} />
         </View>
       </Animated.View>
 
@@ -149,7 +147,7 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 42,
     fontWeight: Platform.select({ ios: '800', default: '800' }) as any,
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -1.5,
     marginBottom: 8,
     ...(Platform.OS === 'ios' && { fontFamily: 'System' }),

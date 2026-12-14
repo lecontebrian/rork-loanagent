@@ -4,7 +4,7 @@ import { calculateAmortization, calculateDTI, calculateLTV, THRESHOLDS } from '.
 import { evaluateRules } from '../utils/rulesEngine';
 import { deriveServices } from '../lib/config';
 import { serviceMode } from '../lib/serviceMode';
-import { applyAppearance, getPalette, resolveScheme, scaleFont, textScaleFor } from '../lib/theme/runtime';
+import { applyAppearance, getPalette, resolveScheme, scaleFont, textScaleFor, themeRadius } from '../lib/theme/runtime';
 import { isErrorReportingEnabled, parseSentryDsn } from '../lib/errorReporting';
 
 test('amortization matches the standard payment formula', () => {
@@ -113,13 +113,18 @@ test('theme and text size resolve from settings', () => {
   assert.equal(textScaleFor('large'), 1.2);
 
   applyAppearance('light', 1.2);
-  assert.equal(getPalette().background, '#F4F6F8');
-  assert.equal(getPalette().text, '#0F1419');
+  assert.equal(getPalette().background, '#000000');
+  assert.equal(getPalette().primary, '#00A651');
+  assert.equal(getPalette().onPrimary, '#000000');
   assert.equal(scaleFont(16), 19.2);
 
   applyAppearance('dark', 1);
   assert.equal(getPalette().background, '#000000');
+  assert.equal(getPalette().primaryLight, '#2BE07A');
+  assert.equal(getPalette().primaryDark, '#007A3B');
   assert.equal(scaleFont(16), 16);
+  assert.equal(themeRadius(16), 19);
+  assert.equal(themeRadius(999), 999);
 });
 
 test('sentry reporting stays off until a DSN is set', () => {

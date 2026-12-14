@@ -13,6 +13,7 @@ import { AffiliateProvider } from "@/contexts/AffiliateContext";
 import { P2PWalletProvider } from "@/contexts/P2PWalletContext";
 import { ProductProvider } from "@/contexts/ProductContext";
 import { trpc, trpcClient } from "@/lib/trpc";
+import { getMotion } from "@/lib/theme/runtime";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -34,8 +35,15 @@ const queryClient = new QueryClient({
 });
 
 function RootLayoutNav() {
+  const motion = getMotion();
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: motion.nav,
+        animationDuration: motion.navMs,
+      }}
+    >
       <Stack.Screen name="index" />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="dashboard" />

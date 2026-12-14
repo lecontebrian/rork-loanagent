@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { X } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import { SheetEnter } from '@/components/ScreenEnter';
 
 interface FormModalProps {
   visible: boolean;
@@ -24,13 +25,13 @@ interface FormModalProps {
 
 export default function FormModal({ visible, title, subtitle, onClose, children }: FormModalProps) {
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={styles.backdrop}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <TouchableOpacity style={styles.dismiss} activeOpacity={1} onPress={onClose} />
-        <View style={styles.sheet}>
+        <SheetEnter style={styles.sheet}>
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text style={styles.title}>{title}</Text>
@@ -43,7 +44,7 @@ export default function FormModal({ visible, title, subtitle, onClose, children 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
-        </View>
+        </SheetEnter>
       </KeyboardAvoidingView>
     </Modal>
   );

@@ -196,8 +196,8 @@ export default function LoanAmountScreen() {
                         return (
                           <View key={term} style={{ width: '48%' }}>
                             <TouchableOpacity style={[s.termCard, selected && s.termCardActive]} onPress={() => setSelectedTerm(term)} activeOpacity={0.7}>
-                              <Text style={[s.termMonths, selected && { color: colors.white }]}>{term} mo</Text>
-                              <Text style={[s.termPayment, selected && { color: colors.white }]}>${monthly.toLocaleString()}</Text>
+                              <Text style={[s.termMonths, selected && { color: colors.black }]}>{term} mo</Text>
+                              <Text style={[s.termPayment, selected && { color: colors.black }]}>${monthly.toLocaleString()}</Text>
                               <Text style={[s.termSub, selected && { color: 'rgba(255,255,255,0.8)' }]}>per month</Text>
                               <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
                               <Text style={[s.termSub, selected && { color: 'rgba(255,255,255,0.9)' }]}>${total.toLocaleString()} total</Text>
@@ -236,13 +236,13 @@ export default function LoanAmountScreen() {
 const s = StyleSheet.create({
   flex: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.background },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, paddingTop: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.white },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, paddingTop: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 17, fontWeight: '600' as const, color: colors.text },
   content: { padding: 24 },
   title: { fontSize: 28, fontWeight: '700' as const, color: colors.text, marginBottom: 8 },
   desc: { fontSize: 16, color: colors.textSecondary, lineHeight: 24, marginBottom: 32 },
-  card: { backgroundColor: colors.white, borderRadius: 16, padding: 20, marginBottom: 24, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 20, marginBottom: 24, borderWidth: 1, borderColor: colors.border },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   cardTitle: { fontSize: 18, fontWeight: '700' as const, color: colors.text, marginLeft: 12 },
   row: { flexDirection: 'row', marginBottom: 16 },
@@ -255,21 +255,21 @@ const s = StyleSheet.create({
   chip: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.surface, borderRadius: 10, borderWidth: 2, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontSize: 14, fontWeight: '600' as const, color: colors.text },
-  chipTextActive: { color: colors.white },
+  chipTextActive: { color: colors.black },
   amountContainer: { marginBottom: 32 },
   amountWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 20, borderWidth: 2, borderColor: colors.primary, paddingHorizontal: 24, paddingVertical: 8 },
   amountInput: { flex: 1, fontSize: 48, fontWeight: '700' as const, color: colors.text, marginLeft: 8 },
   errorText: { fontSize: 14, color: colors.error, marginTop: 8, marginLeft: 4 },
   sectionLabel: { fontSize: 16, fontWeight: '600' as const, color: colors.text, marginBottom: 12 },
   termsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  termCard: { backgroundColor: colors.white, borderRadius: 14, borderWidth: 2, borderColor: colors.border, padding: 14 },
+  termCard: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 2, borderColor: colors.border, padding: 14 },
   termCardActive: { borderColor: colors.primary, backgroundColor: colors.primary },
   termMonths: { fontSize: 16, fontWeight: '700' as const, color: colors.text, marginBottom: 12, textTransform: 'uppercase' },
   termPayment: { fontSize: 24, fontWeight: '800' as const, color: colors.primary, marginBottom: 2 },
   termSub: { fontSize: 11, fontWeight: '500' as const, color: colors.textSecondary },
-  disclaimerCard: { flexDirection: 'row', backgroundColor: '#FFF9E6', padding: 16, borderRadius: 12, marginTop: 20, borderWidth: 1, borderColor: '#FFE69C' },
-  footer: { padding: 24, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
+  disclaimerCard: { flexDirection: 'row', backgroundColor: colors.warningLight, padding: 16, borderRadius: 12, marginTop: 20, borderWidth: 1, borderColor: colors.warning },
+  footer: { padding: 24, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background },
   continueBtn: { backgroundColor: colors.primary, paddingVertical: 18, borderRadius: 14, alignItems: 'center' },
   continueBtnDisabled: { backgroundColor: colors.textTertiary },
-  continueBtnText: { fontSize: 17, fontWeight: '600' as const, color: colors.white },
+  continueBtnText: { fontSize: 17, fontWeight: '600' as const, color: colors.black },
 });

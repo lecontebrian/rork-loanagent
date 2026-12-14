@@ -6,6 +6,7 @@ import { useApp } from '@/contexts/AppContext';
 import { useProduct } from '@/contexts/ProductContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DemoNotice from '@/components/DemoNotice';
+import ScoreRing from '@/components/ScoreRing';
 import { DEMO_COPY } from '@/lib/serviceMode';
 
 export default function CreditReportScreen() {
@@ -45,7 +46,7 @@ export default function CreditReportScreen() {
             <>
               <View style={styles.scoreCard}>
                 <Text style={styles.scoreLabel}>{userProfile?.firstName || 'Your'} score</Text>
-                <Text style={styles.score}>{creditInfo.score}</Text>
+                <ScoreRing score={creditInfo.score} size={168} />
                 <Text style={styles.scoreMeta}>{creditInfo.rating.toUpperCase()} · Updated {new Date(creditInfo.lastUpdated).toLocaleDateString()}</Text>
               </View>
               <Text style={styles.section}>Factors</Text>
@@ -125,6 +126,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: 8,
+    alignItems: 'center',
+    gap: 8,
   },
   scoreLabel: { color: colors.textSecondary, fontSize: 14 },
   score: { color: colors.text, fontSize: 56, fontWeight: '800', letterSpacing: -1 },

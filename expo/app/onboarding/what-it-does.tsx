@@ -5,8 +5,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
 } from "react-native";
+import BrandEmblem from "@/components/BrandEmblem";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -29,11 +29,7 @@ export default function WhatItDoesScreen() {
       >
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            <Image
-              source={{ uri: 'https://r2-pub.rork.com/attachments/477a3nu2xa1i5hb7oe988' }}
-              style={styles.logo}
-              resizeMode="contain"
-            />
+            <BrandEmblem size={100} />
           </View>
           <Text style={styles.title}>What Loan Agent Can Do for You</Text>
           <Text style={styles.subtitle}>
