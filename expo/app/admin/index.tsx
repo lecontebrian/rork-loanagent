@@ -22,7 +22,7 @@ const SimpleChart = () => (
 
 const adminColors = {
   background: '#F3F4F6',
-  surface: '#FFFFFF',
+  surface: '#0A0A0A',
   primary: '#2563EB',
   text: '#111827',
   textSecondary: '#6B7280',

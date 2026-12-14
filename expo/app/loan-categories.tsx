@@ -3,6 +3,9 @@ import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, Car, Home, Wallet, Briefcase, GraduationCap, Repeat, Bell } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { loanCategories } from '@/mocks/loanData';
+import { useApp } from '@/contexts/AppContext';
+import { EM, Glass, TabBar } from '@/components/emerald';
+import { ProgressBar } from '@/components/emeraldChrome';
 import { LoanType } from '@/types';
 import React, { useRef, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +22,9 @@ const iconMap: Record<string, any> = {
 export default function LoanCategoriesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { activeLoans } = useApp();
+  const totalBalance = activeLoans.reduce((sum, loan) => sum + loan.currentBalance, 0);
+  const monthly = activeLoans.reduce((sum, loan) => sum + loan.monthlyPayment, 0);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
 
@@ -59,7 +65,7 @@ export default function LoanCategoriesScreen() {
             <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
           </TouchableOpacity>
           <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>Loan Types</Text>
+            <Text style={styles.headerTitle}>My loans</Text>
           </View>
           <TouchableOpacity
             style={styles.notificationButton}
@@ -80,7 +86,26 @@ export default function LoanCategoriesScreen() {
               },
             ]}
           >
-            <Text style={styles.title}>What do you need?</Text>
+            <Glass style={{ padding: 16, marginBottom: 16 }}>
+              <Text style={{ color: EM.muted, fontSize: 11, letterSpacing: 1.4, fontWeight: '600' }}>TOTAL SAMPLE BALANCE</Text>
+              <Text style={{ color: EM.text, fontSize: 34, fontWeight: '800', marginTop: 4 }}>${Math.round(totalBalance).toLocaleString()}</Text>
+              <Text style={{ color: EM.muted, marginTop: 6 }}>{activeLoans.length} active loan{activeLoans.length === 1 ? '' : 's'} · ${Math.round(monthly).toLocaleString()}/mo</Text>
+            </Glass>
+            {activeLoans.map((loan) => {
+              const paid = loan.totalPayments > 0 ? Math.round(((loan.totalPayments - loan.paymentsRemaining) / loan.totalPayments) * 100) : 0;
+              return (
+                <Glass key={loan.id} style={{ padding: 15, marginBottom: 12 }}>
+                  <Text style={{ color: EM.text, fontSize: 15, fontWeight: '700' }}>{loan.lender.name}</Text>
+                  <Text style={{ color: EM.muted, fontSize: 12, marginTop: 2 }}>{loan.loanType} · {loan.interestRate}% APR</Text>
+                  <View style={{ flexDirection: 'row', marginTop: 12 }}>
+                    <View style={{ flex: 1 }}><Text style={{ color: EM.muted, fontSize: 11 }}>BALANCE</Text><Text style={{ color: EM.text, fontWeight: '800' }}>${Math.round(loan.currentBalance).toLocaleString()}</Text></View>
+                    <View style={{ flex: 1 }}><Text style={{ color: EM.muted, fontSize: 11 }}>MONTHLY</Text><Text style={{ color: EM.text, fontWeight: '800' }}>${Math.round(loan.monthlyPayment).toLocaleString()}</Text></View>
+                  </View>
+                  <View style={{ marginTop: 12 }}><ProgressBar pct={paid} /></View>
+                </Glass>
+              );
+            })}
+            <Text style={styles.title}>Browse loan types</Text>
             <Text style={styles.description}>
               Choose the type of loan that fits your goals
             </Text>
@@ -109,16 +134,17 @@ export default function LoanCategoriesScreen() {
                 );
               })}
             </View>
-            <View style={{ height: 40 }} />
+            <View style={{ height: 120 }} />
           </Animated.View>
         </ScrollView>
+        <TabBar active="loans" />
       </View>
     </>
   );
 }
 
 function getCategoryColor(index: number): string {
-  const colorArray = [colors.primary, colors.secondary, colors.warning, '#FF453A', '#5E5CE6', '#30D158'];
+  const colorArray = [colors.primary, colors.primaryLight, colors.primaryDark, colors.primary, colors.primaryLight, colors.primaryDark];
   return colorArray[index % colorArray.length];
 }
 

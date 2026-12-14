@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList } from 'react-native';
 
 const adminColors = {
   background: '#F3F4F6',
-  surface: '#FFFFFF',
+  surface: '#0A0A0A',
   text: '#111827',
   textSecondary: '#6B7280',
   border: '#E5E7EB',

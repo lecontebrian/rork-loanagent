@@ -502,7 +502,7 @@ export default function P2PPortfolioScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.root}>
         <LinearGradient
-          colors={[colors.background, '#FFFFFF']}
+          colors={[colors.background, colors.background]}
           style={StyleSheet.absoluteFill}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}

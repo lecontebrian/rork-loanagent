@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   bestValueBadge: {
     position: 'absolute',
     top: -10,
-    backgroundColor: '#FFD700',
+    backgroundColor: '#00A651',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,

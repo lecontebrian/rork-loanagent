@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   featureCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(255,255,255,0.06)",
     borderRadius: 20,
     padding: 24,
     shadowColor: "#000",
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(255,255,255,0.06)",
     paddingHorizontal: 24,
     paddingTop: 20,
     borderTopWidth: 1,

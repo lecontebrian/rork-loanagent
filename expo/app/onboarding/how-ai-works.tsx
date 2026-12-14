@@ -161,7 +161,7 @@ function AIFeatureCard({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(255,255,255,0.06)",
   },
   scrollContent: {
     paddingBottom: 120,
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(255,255,255,0.06)",
     paddingHorizontal: 24,
     paddingTop: 20,
     borderTopWidth: 1,

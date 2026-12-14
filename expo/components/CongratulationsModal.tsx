@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   modalContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderRadius: 32,
     padding: 40,
     alignItems: 'center',
