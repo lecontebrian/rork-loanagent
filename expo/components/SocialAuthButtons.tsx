@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Apple, Chrome } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { services } from '@/lib/config';
@@ -60,27 +60,25 @@ export default function SocialAuthButtons({ onContinue }: SocialAuthButtonsProps
         activeOpacity={0.8}
       >
         <PremiumIconContainer icon={Chrome} color={colors.text} size={ICON_SIZES.action} strokeWidth={ICON_STROKE.regular} containerSize={30} radius={10} backgroundColor="rgba(255, 255, 255, 0.06)" borderColor="rgba(255, 255, 255, 0.08)" />
-        <Text style={styles.buttonText}>Continue with Google</Text>
+        <Text style={styles.buttonText}>Google</Text>
       </TouchableOpacity>
 
-      {Platform.OS === 'ios' && (
-        <TouchableOpacity 
-          style={styles.button} 
-          onPress={handleAppleLogin}
-          activeOpacity={0.8}
-        >
-          <PremiumIconContainer icon={Apple} color={colors.text} size={ICON_SIZES.action} strokeWidth={ICON_STROKE.regular} containerSize={30} radius={10} backgroundColor="rgba(255, 255, 255, 0.06)" borderColor="rgba(255, 255, 255, 0.08)" />
-          <Text style={styles.buttonText}>Continue with Apple</Text>
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity 
+        style={styles.button} 
+        onPress={handleAppleLogin}
+        activeOpacity={0.8}
+      >
+        <PremiumIconContainer icon={Apple} color={colors.text} size={ICON_SIZES.action} strokeWidth={ICON_STROKE.regular} containerSize={30} radius={10} backgroundColor="rgba(255, 255, 255, 0.06)" borderColor="rgba(255, 255, 255, 0.08)" />
+        <Text style={styles.buttonText}>Apple</Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: 12,
-    marginTop: 24,
+    flexDirection: 'row',
+    gap: 10,
     width: '100%',
   },
   button: {
@@ -90,6 +88,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     paddingVertical: 14,
     paddingHorizontal: 16,
+    flex: 1,
+    height: 48,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,

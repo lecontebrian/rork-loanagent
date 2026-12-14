@@ -287,7 +287,7 @@ export function DashboardHome({
 }) {
   return (
     <ScreenBackdrop>
-      <ScrollView contentContainerStyle={{ paddingTop: 18, paddingHorizontal: 20, paddingBottom: 110 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: 18, paddingHorizontal: 20, paddingBottom: 66 + 18 + 20 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <BrandEmblem size={38} />
@@ -335,11 +335,12 @@ export function DashboardHome({
             <Text style={{ color: EM.glow, fontSize: 13, fontWeight: '600' }}>View All</Text>
           </Pressable>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 16, paddingRight: 8, paddingBottom: 4 }}>
           {offers.slice(0, 3).map((offer, index) => (
-            <Glass key={offer.id} style={{ width: 210, padding: 14, borderColor: index === 0 ? EM.green : EM.line, borderWidth: index === 0 ? 1.5 : 1 }}>
+            <Glass key={offer.id} style={{ width: 210, padding: 14, overflow: 'visible', borderColor: index === 0 ? EM.green : EM.line, borderWidth: index === 0 ? 1.5 : 1, marginTop: index === 0 ? 8 : 0 }}>
               {index === 0 ? (
-                <View style={{ position: 'absolute', top: -10, right: 14, backgroundColor: EM.green, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+                <View style={{ position: 'absolute', top: -11, right: 14, backgroundColor: EM.green, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 4, zIndex: 2 }}>
+                  <Text style={{ color: EM.ink, fontSize: 11 }}>★</Text>
                   <Text style={{ color: EM.ink, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.8 }}>BEST MATCH</Text>
                 </View>
               ) : null}
