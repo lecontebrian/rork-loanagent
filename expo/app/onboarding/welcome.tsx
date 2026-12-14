@@ -182,7 +182,12 @@ export default function WelcomeScreen() {
               },
             ]}
           >
-            <View style={[styles.slideContent, index === 0 && styles.welcomeSlideContent]}>
+            <ScrollView
+              style={styles.welcomeScroll}
+              contentContainerStyle={[styles.slideContent, index === 0 && styles.welcomeSlideContent]}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+            >
               {index === 0 ? (
                 <View style={styles.welcomeBrand}>
                   <OnboardingMotion active={currentIndex === 0} />
@@ -193,14 +198,14 @@ export default function WelcomeScreen() {
                 </View>
               )}
 
-              <Text style={styles.slideTitle}>{screen.title}</Text>
-              <Text style={styles.slideSubtitle}>{screen.subtitle}</Text>
+              <Text style={[styles.slideTitle, index === 0 && styles.welcomeTitle]}>{screen.title}</Text>
+              <Text style={[styles.slideSubtitle, index === 0 && styles.welcomeSubtitle]}>{screen.subtitle}</Text>
               <Text style={styles.slideDescription}>{screen.description}</Text>
 
               {index === 0 && (
-                <View style={styles.bankLogosSection}>
-                  <Text style={styles.bankLogosTitle}>Loan categories</Text>
-                  <View style={styles.bankLogosGrid}>
+                <View style={[styles.bankLogosSection, styles.welcomeCategories]}>
+                  <Text style={[styles.bankLogosTitle, styles.welcomeCategoriesTitle]}>Loan categories</Text>
+                  <View style={[styles.bankLogosGrid, styles.welcomeCategoriesGrid]}>
                     {LOAN_CATEGORIES.map((category) => (
                       <View key={category.label} style={styles.bankLogoCard} accessibilityLabel={category.label}>
                         <Text style={styles.categoryMark}>{category.mark}</Text>
@@ -231,7 +236,7 @@ export default function WelcomeScreen() {
                   />
                 </View>
               )}
-            </View>
+            </ScrollView>
           </Animated.View>
         ))}
       </ScrollView>
@@ -344,14 +349,35 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 1,
   },
+  welcomeScroll: {
+    flex: 1,
+    width: '100%',
+  },
   welcomeSlideContent: {
-    paddingTop: 16,
+    paddingTop: 4,
+    paddingBottom: 16,
   },
   welcomeBrand: {
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
-    marginBottom: 12,
+    marginBottom: 4,
+  },
+  welcomeTitle: {
+    marginBottom: 6,
+  },
+  welcomeSubtitle: {
+    marginBottom: 8,
+  },
+  welcomeCategories: {
+    marginTop: 12,
+  },
+  welcomeCategoriesTitle: {
+    marginBottom: 8,
+  },
+  welcomeCategoriesGrid: {
+    marginBottom: 8,
+    gap: 8,
   },
   iconContainer: {
     width: 100,
