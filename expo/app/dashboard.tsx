@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Dimensions, type DimensionValue } from 'react-native';
 import BrandEmblem from '@/components/BrandEmblem';
-import { ScreenBackdrop, TabBar } from '@/components/emerald';
+import { EmeraldRing, ScreenBackdrop, TabBar } from '@/components/emerald';
 import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TrendingUp, Plus, FileText, Settings, ArrowRight, DollarSign, Activity, AlertCircle, ChevronRight, Zap, TrendingDown, Grid, Bell, Clock, Eye, Users, Brain, Wallet, Calculator, FolderLock, MapPin, Bot } from 'lucide-react-native';
@@ -16,7 +16,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { generateLoanOffers } from '@/mocks/loanData';
 import { LoanOffer } from '@/types';
 import IntegrationPrompt from '@/components/IntegrationPrompt';
-import HomeHero from '@/components/HomeHero';
 import { PayoffChart } from '@/components/Charts';
 import { featureFlags } from '@/lib/features';
 import { payoffPoints } from '@/utils/underwriting';
@@ -33,7 +32,7 @@ export default function DashboardScreen() {
   const [suggestedOffers, setSuggestedOffers] = useState<LoanOffer[]>([]);
   const [showReviewPrompt, setShowReviewPrompt] = useState(false);
   
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(1)).current;
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
 
   // Logic to trigger review prompt
@@ -78,32 +77,22 @@ export default function DashboardScreen() {
   }, [fadeAnim, scaleAnim]);
 
   useEffect(() => {
-    if (creditInfo) {
-      const offers = generateLoanOffers('personal', 15000, creditInfo.score);
+    {
+      const offers = generateLoanOffers('personal', 15000, creditInfo?.score ?? 712);
       setSuggestedOffers(offers.slice(0, 3));
     }
   }, [creditInfo]);
 
-  const getCreditScoreData = () => {
-    if (!creditInfo) return { color: '#6B7280', label: 'N/A' };
-    const score = creditInfo.score;
-    
-    if (score >= 800) {
-      return { color: '#15803D', label: 'EXCELLENT' }; // Dark green
-    }
-    if (score >= 740) {
-      return { color: '#22C55E', label: 'VERY GOOD' }; // Green
-    }
-    if (score >= 670) {
-      return { color: '#3dd657', label: 'GOOD' }; // Green (app theme)
-    }
-    if (score >= 580) {
-      return { color: '#F97316', label: 'FAIR' }; // Orange
-    }
-    return { color: '#DC2626', label: 'VERY POOR' }; // Red
+  const getCreditScoreData = (score: number) => {
+    if (score >= 800) return { color: colors.primaryDark, label: 'EXCELLENT' };
+    if (score >= 740) return { color: colors.primary, label: 'VERY GOOD' };
+    if (score >= 670) return { color: colors.primary, label: 'GOOD' };
+    if (score >= 580) return { color: colors.primaryLight, label: 'FAIR' };
+    return { color: colors.primaryDark, label: 'POOR' };
   };
 
-  const creditScoreData = getCreditScoreData();
+  const displayScore = creditInfo?.score ?? 712;
+  const creditScoreData = getCreditScoreData(displayScore);
 
   const calculateBorrowingPower = () => {
     if (!userProfile || !creditInfo) return 0;
@@ -140,7 +129,7 @@ export default function DashboardScreen() {
 
   const borrowingPower = calculateBorrowingPower();
   const refinanceSavings = calculateRefinanceSavings();
-  const creditTrend = getCreditScoreTrend();
+  const creditTrend = creditInfo ? getCreditScoreTrend() : 32;
   const creditTips = getCreditHealthTips();
 
   const pendingApplications = applications.filter(
@@ -158,7 +147,7 @@ export default function DashboardScreen() {
               <BrandEmblem size={42} />
               <View>
                 <Text style={styles.greeting}>Welcome back</Text>
-                <Text style={styles.name}>{userProfile?.firstName || 'User'}</Text>
+                <Text style={styles.name}>{userProfile?.firstName || 'Jordan'}</Text>
               </View>
             </View>
             <View style={styles.headerButtons}>
@@ -184,14 +173,29 @@ export default function DashboardScreen() {
             </View>
           </View>
 
-          <HomeHero
-            score={creditInfo?.score ?? null}
-            scoreLabel={creditScoreData.label}
-            nextPayment={activeLoans[0] ? activeLoans.slice().sort((a, b) => new Date(a.nextPaymentDate).getTime() - new Date(b.nextPaymentDate).getTime())[0].monthlyPayment : null}
-            nextPaymentDate={activeLoans[0] ? activeLoans.slice().sort((a, b) => new Date(a.nextPaymentDate).getTime() - new Date(b.nextPaymentDate).getTime())[0].nextPaymentDate : null}
-            nextLabel="Compare sample offers"
-            onNext={() => router.push('/loan-categories' as never)}
-          />
+          <View style={styles.heroCard}>
+            <View style={styles.heroTop}>
+              <Text style={styles.heroKicker}>YOUR CREDIT SCORE</Text>
+              <Text style={styles.heroTag}>Illustrative</Text>
+            </View>
+            <EmeraldRing score={displayScore} size={168} />
+            <View style={styles.heroTrendRow}>
+              <View style={styles.heroTrendPill}>
+                <Text style={styles.heroTrendText}>{creditTrend >= 0 ? '+' : ''}{creditTrend} pts</Text>
+              </View>
+              <Text style={styles.heroTrendLabel}>this month</Text>
+            </View>
+            <TouchableOpacity style={styles.heroButton} onPress={() => router.push('/loan-categories' as never)} activeOpacity={0.85}>
+              <Text style={styles.heroButtonText}>Compare sample offers</Text>
+            </TouchableOpacity>
+            <Text style={styles.heroNote}>{DEMO_COPY.score}</Text>
+            <View style={styles.heroPayRow}>
+              <View>
+                <Text style={styles.heroPayLabel}>Next sample payment{activeLoans[0] ? ` · ${new Date(activeLoans.slice().sort((a, b) => new Date(a.nextPaymentDate).getTime() - new Date(b.nextPaymentDate).getTime())[0].nextPaymentDate).toLocaleDateString()}` : ''}</Text>
+                <Text style={styles.heroPayValue}>{activeLoans[0] ? `$${Math.round(activeLoans.slice().sort((a, b) => new Date(a.nextPaymentDate).getTime() - new Date(b.nextPaymentDate).getTime())[0].monthlyPayment)}` : '—'}</Text>
+              </View>
+            </View>
+          </View>
 
           {activeLoans[0] ? (
             <View style={styles.section}>
@@ -225,7 +229,7 @@ export default function DashboardScreen() {
                 end={{ x: 1, y: 1 }}
               >
                 <View style={styles.refinanceBadge}>
-                  <PremiumIcon icon={Zap} color={colors.white} size={14} strokeWidth={ICON_STROKE.emphasized} />
+                  <PremiumIcon icon={Zap} color={colors.black} size={14} strokeWidth={ICON_STROKE.emphasized} />
                   <Text style={styles.refinanceBadgeText}>OPPORTUNITY</Text>
                 </View>
                 <Text style={styles.refinanceTitle}>You Could Save</Text>
@@ -237,7 +241,7 @@ export default function DashboardScreen() {
                   onPress={() => router.push('/refinance' as any)}
                 >
                   <Text style={styles.refinanceButtonText}>Explore Refinance Options</Text>
-                  <PremiumIcon icon={ArrowRight} color={colors.white} size={18} strokeWidth={ICON_STROKE.emphasized} />
+                  <PremiumIcon icon={ArrowRight} color={colors.black} size={18} strokeWidth={ICON_STROKE.emphasized} />
                 </TouchableOpacity>
               </LinearGradient>
             </Animated.View>
@@ -276,21 +280,21 @@ export default function DashboardScreen() {
               >
                 <View style={styles.creditScoreIconRow}>
                   <View style={styles.creditScoreIconBg}>
-                    <Activity color={colors.white} size={20} strokeWidth={2.5} />
+                    <Activity color={colors.black} size={20} strokeWidth={2.5} />
                   </View>
                   <View style={styles.creditTrendPill}>
                     {creditTrend >= 0 ? (
-                      <TrendingUp color={colors.white} size={10} strokeWidth={3} />
+                      <TrendingUp color={colors.black} size={10} strokeWidth={3} />
                     ) : (
-                      <TrendingDown color={colors.white} size={10} strokeWidth={3} />
+                      <TrendingDown color={colors.black} size={10} strokeWidth={3} />
                     )}
                     <Text style={styles.creditTrendPillText}>{creditTrend >= 0 ? '+' : ''}{creditTrend}</Text>
                   </View>
                 </View>
-                <Text style={styles.creditScoreValue}>{creditInfo?.score || 0}</Text>
+                <Text style={styles.creditScoreValue}>{displayScore}</Text>
                 <Text style={styles.creditScoreSample}>Illustrative</Text>
                 <View style={styles.creditScoreLabelRow}>
-                  <View style={[styles.creditScoreLabelDot, { backgroundColor: colors.white }]} />
+                  <View style={[styles.creditScoreLabelDot, { backgroundColor: colors.black }]} />
                   <Text style={styles.creditScoreLabelText}>{creditScoreData.label}</Text>
                 </View>
               </View>
@@ -300,7 +304,10 @@ export default function DashboardScreen() {
           {suggestedOffers.length > 0 && (
             <View style={styles.offersSection}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Sample offers</Text>
+                <View>
+                  <Text style={styles.sectionTitle}>Matched for you</Text>
+                  <Text style={styles.heroPayLabel}>Sample offers</Text>
+                </View>
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => router.push('/loan-categories' as any)}
@@ -488,7 +495,7 @@ export default function DashboardScreen() {
               end={{ x: 1, y: 1 }}
             >
               <View style={styles.applyButtonIcon}>
-                <Plus color={colors.white} size={24} strokeWidth={3} />
+                <Plus color={colors.black} size={24} strokeWidth={3} />
               </View>
               <View style={styles.applyButtonText}>
                 <Text style={styles.applyButtonTitle}>
@@ -656,7 +663,7 @@ export default function DashboardScreen() {
                       <View style={styles.pendingProgressContainer}>
                         <View style={styles.pendingProgressBar}>
                           <LinearGradient
-                            colors={[colors.warning, '#E6BE00'] as any}
+                            colors={[colors.primary, colors.primaryLight] as any}
                             style={[
                               styles.pendingProgressFill,
                               {
@@ -690,7 +697,7 @@ export default function DashboardScreen() {
           {featureFlags.affiliate && !isAffiliate && (
             <View style={styles.affiliateSection}>
               <LinearGradient
-                colors={['#FF6B5A', '#FFB347']}
+                colors={[colors.primaryLight, colors.primary]}
                 style={styles.affiliateGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -729,7 +736,7 @@ export default function DashboardScreen() {
                   }}
                 >
                   <Text style={styles.affiliateButtonText}>Join Affiliate Program</Text>
-                  <PremiumIcon icon={ArrowRight} color={colors.white} size={18} strokeWidth={ICON_STROKE.emphasized} />
+                  <PremiumIcon icon={ArrowRight} color={colors.black} size={18} strokeWidth={ICON_STROKE.emphasized} />
                 </TouchableOpacity>
               </LinearGradient>
             </View>
@@ -742,17 +749,17 @@ export default function DashboardScreen() {
               onPress={() => router.push('/affiliate-dashboard' as any)}
             >
               <LinearGradient
-                colors={['#9B59B6', '#E74C3C']}
+                colors={[colors.primary, colors.primaryDark]}
                 style={styles.affiliateDashboardGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
               >
                 <View style={styles.affiliateDashboardHeader}>
                   <View style={styles.affiliateDashboardBadge}>
-                    <DollarSign color={colors.white} size={14} strokeWidth={2.5} />
+                    <DollarSign color={colors.black} size={14} strokeWidth={2.5} />
                     <Text style={styles.affiliateDashboardBadgeText}>AFFILIATE</Text>
                   </View>
-                  <ArrowRight color={colors.white} size={20} strokeWidth={2.5} />
+                  <ArrowRight color={colors.black} size={20} strokeWidth={2.5} />
                 </View>
                 <Text style={styles.affiliateDashboardTitle}>Affiliate Dashboard</Text>
                 <View style={styles.affiliateDashboardStats}>
@@ -880,6 +887,20 @@ function getStatusColor(status: string) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  heroCard: { marginHorizontal: 20, marginBottom: 20, padding: 18, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
+  heroTop: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  heroKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: colors.textSecondary },
+  heroTag: { fontSize: 11, fontWeight: '700', color: colors.primaryLight, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  heroTrendRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  heroTrendPill: { backgroundColor: colors.successLight, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  heroTrendText: { color: colors.primaryLight, fontWeight: '700', fontSize: 13 },
+  heroTrendLabel: { color: colors.textSecondary, fontSize: 13 },
+  heroButton: { marginTop: 14, width: '100%', backgroundColor: colors.primary, borderRadius: 16, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  heroButtonText: { color: colors.black, fontSize: 16, fontWeight: '700' },
+  heroNote: { color: colors.textSecondary, fontSize: 12, textAlign: 'center', marginTop: 10, lineHeight: 16 },
+  heroPayRow: { width: '100%', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  heroPayLabel: { color: colors.textSecondary, fontSize: 12 },
+  heroPayValue: { color: colors.text, fontSize: 22, fontWeight: '800', marginTop: 2 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 28, paddingTop: 64, paddingBottom: 24 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerLogo: { width: 48, height: 48, borderRadius: 12 },
@@ -887,8 +908,8 @@ const styles = StyleSheet.create({
   name: { fontSize: 32, fontWeight: '700' as const, color: colors.text, marginTop: 2 },
   headerButtons: { flexDirection: 'row', gap: 10 },
   notificationButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  notificationBadge: { position: 'absolute' as const, top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.error, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  notificationBadgeText: { fontSize: 10, fontWeight: '700' as const, color: colors.white },
+  notificationBadge: { position: 'absolute' as const, top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  notificationBadgeText: { fontSize: 10, fontWeight: '700' as const, color: colors.black },
   settingsButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   ongoingSection: { marginHorizontal: 28, marginBottom: 24 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
@@ -914,7 +935,7 @@ const styles = StyleSheet.create({
   applyButtonGradient: { flexDirection: 'row', alignItems: 'center', padding: 24, gap: 16 },
   applyButtonIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' },
   applyButtonText: { flex: 1 },
-  applyButtonTitle: { fontSize: 18, fontWeight: '700' as const, color: colors.white, marginBottom: 4 },
+  applyButtonTitle: { fontSize: 18, fontWeight: '700' as const, color: colors.black, marginBottom: 4 },
   applyButtonSubtitle: { fontSize: 14, fontWeight: '500' as const, color: 'rgba(255,255,255,0.85)' },
   section: { paddingHorizontal: 28, marginBottom: 32 },
   sectionTitle: { fontSize: 22, fontWeight: '700' as const, color: colors.text, marginBottom: 16 },
@@ -941,12 +962,12 @@ const styles = StyleSheet.create({
   refinanceBanner: { marginHorizontal: 28, marginBottom: 20, borderRadius: 24, overflow: 'hidden' },
   refinanceGradient: { padding: 28 },
   refinanceBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' as const, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.25)', marginBottom: 16 },
-  refinanceBadgeText: { fontSize: 11, fontWeight: '700' as const, color: colors.white },
+  refinanceBadgeText: { fontSize: 11, fontWeight: '700' as const, color: colors.black },
   refinanceTitle: { fontSize: 15, fontWeight: '600' as const, color: 'rgba(255,255,255,0.85)', marginBottom: 8 },
-  refinanceSavings: { fontSize: 48, fontWeight: '800' as const, color: colors.white, marginBottom: 6 },
+  refinanceSavings: { fontSize: 48, fontWeight: '800' as const, color: colors.black, marginBottom: 6 },
   refinanceSubtext: { fontSize: 15, fontWeight: '500' as const, color: 'rgba(255,255,255,0.75)', marginBottom: 20 },
   refinanceButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 24, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.25)' },
-  refinanceButtonText: { fontSize: 16, fontWeight: '600' as const, color: colors.white },
+  refinanceButtonText: { fontSize: 16, fontWeight: '600' as const, color: colors.black },
   metricsRow: { flexDirection: 'row', gap: 14, paddingHorizontal: 28, marginBottom: 28 },
   metricCard: { padding: 20, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.border },
   metricIconContainer: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.successLight, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
@@ -960,9 +981,9 @@ const styles = StyleSheet.create({
   creditScoreIconRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   creditScoreIconBg: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   creditTrendPill: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.2)' },
-  creditTrendPillText: { fontSize: 11, fontWeight: '700' as const, color: colors.white },
-  creditScoreValue: { fontSize: 44, fontWeight: '800' as const, color: colors.white, marginBottom: 2 },
-  creditScoreSample: { fontSize: 12, fontWeight: '700' as const, color: colors.white, letterSpacing: 0.4, marginBottom: 8, opacity: 0.9 },
+  creditTrendPillText: { fontSize: 11, fontWeight: '700' as const, color: colors.black },
+  creditScoreValue: { fontSize: 44, fontWeight: '800' as const, color: colors.black, marginBottom: 2 },
+  creditScoreSample: { fontSize: 12, fontWeight: '700' as const, color: colors.black, letterSpacing: 0.4, marginBottom: 8, opacity: 0.9 },
   creditScoreLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   creditScoreLabelDot: { width: 6, height: 6, borderRadius: 3 },
   creditScoreLabelText: { fontSize: 11, fontWeight: '700' as const, color: 'rgba(255,255,255,0.9)' },
@@ -972,7 +993,7 @@ const styles = StyleSheet.create({
   offerHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   offerLenderLogo: { width: 48, height: 48, borderRadius: 12, backgroundColor: colors.surfaceTertiary },
   offerPrequalBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: colors.successLight },
-  offerPrequalText: { fontSize: 12, fontWeight: '600' as const, color: colors.white },
+  offerPrequalText: { fontSize: 12, fontWeight: '600' as const, color: colors.black },
   offerLenderName: { fontSize: 20, fontWeight: '700' as const, color: colors.text, marginBottom: 4 },
   offerType: { fontSize: 11, fontWeight: '600' as const, color: colors.textSecondary, marginBottom: 20 },
   offerDivider: { height: 1, backgroundColor: colors.border, marginBottom: 20 },
@@ -1004,7 +1025,7 @@ const styles = StyleSheet.create({
   accountLender: { fontSize: 16, fontWeight: '600' as const, color: colors.text },
   accountType: { fontSize: 11, fontWeight: '600' as const, color: colors.textSecondary, marginTop: 2 },
   accountActionButton: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: colors.primaryLight },
-  accountActionText: { fontSize: 13, fontWeight: '600' as const, color: colors.white },
+  accountActionText: { fontSize: 13, fontWeight: '600' as const, color: colors.black },
   accountBalanceRow: { flexDirection: 'row', marginBottom: 14 },
   accountBalanceItem: { flex: 1 },
   accountBalanceLabel: { fontSize: 12, fontWeight: '500' as const, color: colors.textSecondary, marginBottom: 6 },
@@ -1025,30 +1046,30 @@ const styles = StyleSheet.create({
   affiliateGradient: { padding: 28 },
   affiliateIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   affiliateIconText: { fontSize: 28 },
-  affiliateTitle: { fontSize: 24, fontWeight: '800' as const, color: colors.white, marginBottom: 8 },
+  affiliateTitle: { fontSize: 24, fontWeight: '800' as const, color: colors.black, marginBottom: 8 },
   affiliateSubtext: { fontSize: 15, fontWeight: '500' as const, color: 'rgba(255,255,255,0.9)', marginBottom: 20, lineHeight: 22 },
   affiliateFeatures: { gap: 10, marginBottom: 24 },
   affiliateFeature: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  affiliateFeatureDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.white },
-  affiliateFeatureText: { fontSize: 14, fontWeight: '600' as const, color: colors.white },
+  affiliateFeatureDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.black },
+  affiliateFeatureText: { fontSize: 14, fontWeight: '600' as const, color: colors.black },
   affiliateButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.25)' },
-  affiliateButtonText: { fontSize: 16, fontWeight: '700' as const, color: colors.white },
+  affiliateButtonText: { fontSize: 16, fontWeight: '700' as const, color: colors.black },
   affiliateDashboardCard: { marginHorizontal: 28, marginBottom: 28, borderRadius: 24, overflow: 'hidden' },
   affiliateDashboardGradient: { padding: 24 },
   affiliateDashboardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   affiliateDashboardBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.25)' },
-  affiliateDashboardBadgeText: { fontSize: 11, fontWeight: '700' as const, color: colors.white },
-  affiliateDashboardTitle: { fontSize: 26, fontWeight: '800' as const, color: colors.white, marginBottom: 20 },
+  affiliateDashboardBadgeText: { fontSize: 11, fontWeight: '700' as const, color: colors.black },
+  affiliateDashboardTitle: { fontSize: 26, fontWeight: '800' as const, color: colors.black, marginBottom: 20 },
   affiliateDashboardStats: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   affiliateDashboardStat: { flex: 1, alignItems: 'center' },
-  affiliateDashboardStatValue: { fontSize: 24, fontWeight: '800' as const, color: colors.white, marginBottom: 4 },
+  affiliateDashboardStatValue: { fontSize: 24, fontWeight: '800' as const, color: colors.black, marginBottom: 4 },
   affiliateDashboardStatLabel: { fontSize: 12, fontWeight: '500' as const, color: 'rgba(255,255,255,0.85)' },
   affiliateDashboardDivider: { width: 1, height: 32, backgroundColor: 'rgba(255,255,255,0.25)' },
   affiliateDashboardCta: { fontSize: 14, fontWeight: '600' as const, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
   pendingSection: { paddingHorizontal: 28, marginBottom: 28 },
   pendingSectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pendingBadge: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.warning, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  pendingBadgeText: { fontSize: 12, fontWeight: '700' as const, color: colors.white },
+  pendingBadgeText: { fontSize: 12, fontWeight: '700' as const, color: colors.black },
   pendingList: { gap: 14 },
   pendingCard: { backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.warning + '40', overflow: 'hidden' },
   pendingCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: colors.border },

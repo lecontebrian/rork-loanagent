@@ -75,7 +75,7 @@ export default function SettingsScreen() {
           <View style={styles.content}>
             <View style={styles.profileSection}>
               <LinearGradient
-                colors={['#0A84FF', '#5E5CE6']}
+                colors={[colors.primaryLight, colors.primary]}
                 style={styles.avatar}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}

@@ -80,7 +80,7 @@ export default function ReviewPrompt({ visible, onClose, triggerEvent }: ReviewP
           </TouchableOpacity>
 
           <View style={styles.iconContainer}>
-            <Star color={colors.white} size={28} fill={colors.white} />
+            <Star color={colors.black} size={28} fill={colors.black} />
           </View>
 
           <Text style={styles.title}>Enjoying Loan Agent?</Text>
@@ -94,7 +94,7 @@ export default function ReviewPrompt({ visible, onClose, triggerEvent }: ReviewP
 
           <View style={styles.stars}>
             {[1, 2, 3, 4, 5].map((_, i) => (
-              <Star key={i} color="#FFB347" size={32} fill="#FFB347" />
+              <Star key={i} color={colors.primary} size={32} fill={colors.primary} />
             ))}
           </View>
 

@@ -176,7 +176,7 @@ export default function LoanOffersScreen() {
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                     >
-                      <Sparkles color={colors.white} size={12} strokeWidth={2.5} />
+                      <Sparkles color={colors.black} size={12} strokeWidth={2.5} />
                       <Text style={styles.bestMatchText}>SAMPLE MATCH</Text>
                     </LinearGradient>
                   )}
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: colors.error,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   notificationBadgeText: {
     fontSize: 10,
     fontWeight: '700' as const,
-    color: colors.white,
+    color: colors.black,
     letterSpacing: -0.1,
   },
   headerTitleContainer: {
