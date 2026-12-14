@@ -8,6 +8,7 @@ import { useApp, SubscriptionTier } from '@/contexts/AppContext';
 import { TIER_CONFIG } from '@/constants/premium';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
+import { services } from '@/lib/config';
 
 const TOKEN_BENEFITS = [
   {
@@ -197,15 +198,15 @@ export default function SubscriptionScreen() {
                   <Text style={styles.planTitle}>{currentTierConfig.name} Plan</Text>
                   <Text style={styles.planDescription}>{currentTierConfig.description}</Text>
                 </View>
-                {selectedTier === 'basic' && (
+                {selectedTier === 'plus' && (
                   <View style={styles.trialBadge}>
-                    <Text style={styles.trialBadgeText}>7-DAY FREE</Text>
+                    <Text style={styles.trialBadgeText}>POPULAR</Text>
                   </View>
                 )}
               </View>
               
               <View style={styles.benefitsList}>
-                {currentTierConfig.pros.slice(0, 4).map((pro, idx) => (
+                {currentTierConfig.pros.map((pro, idx) => (
                   <View key={idx} style={styles.benefitRow}>
                     <View style={styles.benefitCheck}>
                       <Check color="#43E97B" size={12} strokeWidth={3} />
@@ -217,7 +218,7 @@ export default function SubscriptionScreen() {
               
               {currentTierConfig.cons.length > 0 && (
                 <View style={styles.limitationsContainer}>
-                  {currentTierConfig.cons.slice(0, 2).map((con, idx) => (
+                  {currentTierConfig.cons.map((con, idx) => (
                     <Text key={idx} style={styles.limitationText}>• {con}</Text>
                   ))}
                 </View>
@@ -257,7 +258,7 @@ export default function SubscriptionScreen() {
               <View style={styles.trustDivider} />
               <View style={styles.trustItem}>
                 <Check color="rgba(255,255,255,0.6)" size={16} />
-                <Text style={styles.trustText}>7-day free trial</Text>
+                <Text style={styles.trustText}>Billed monthly</Text>
               </View>
             </View>
           </Animated.View>
@@ -284,7 +285,11 @@ export default function SubscriptionScreen() {
                 end={{ x: 1, y: 0 }}
               >
                 <Text style={styles.subscribeText}>
-                  {selectedTier === 'basic' ? 'Start Free Trial' : `Get ${currentTierConfig.name}`}
+                  {selectedTier === 'basic'
+                    ? 'Continue with Basic'
+                    : services.stripe
+                      ? `Get ${currentTierConfig.name}`
+                      : `Preview ${currentTierConfig.name}`}
                 </Text>
                 <ArrowRight color="#fff" size={18} strokeWidth={2.5} />
               </LinearGradient>
@@ -292,9 +297,7 @@ export default function SubscriptionScreen() {
           )}
           
           <Text style={styles.footerNote}>
-            {selectedTier === 'basic' 
-              ? 'Try free for 7 days, then $9.99/mo'
-              : `${currentTierConfig.displayPrice}/mo after 7-day trial`}
+            {`${currentTierConfig.displayPrice} per month`}
           </Text>
           
           <Text style={styles.termsText}>

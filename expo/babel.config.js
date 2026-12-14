@@ -3,10 +3,12 @@ const fs = require('fs');
 
 module.exports = function (api) {
   api.cache.using(() => {
-    return fs.statSync(require.resolve('./babel-plugin-theme.js')).mtimeMs.toString();
+    const theme = fs.statSync(require.resolve('./babel-plugin-theme.js')).mtimeMs;
+    const lucide = fs.statSync(require.resolve('./babel-plugin-lucide.js')).mtimeMs;
+    return `${theme}:${lucide}`;
   });
   return {
     presets: [["babel-preset-expo", { unstable_transformImportMeta: true }]],
-    plugins: ["./babel-plugin-theme.js"],
+    plugins: ["./babel-plugin-lucide.js", "./babel-plugin-theme.js"],
   };
 };

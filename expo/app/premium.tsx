@@ -62,17 +62,8 @@ export default function PremiumScreen() {
         </View>
 
         <View style={styles.pricingSection}>
-          {tier === 'basic' ? (
-            <View style={styles.trialBadgeSmall}>
-              <Text style={styles.trialTextSmall}>7-Day Free Trial</Text>
-              <Text style={styles.trialSubtextSmall}>Then free forever</Text>
-            </View>
-          ) : (
-            <>
-              <Text style={styles.tierPrice}>{config.displayPrice}</Text>
-              <Text style={styles.tierPeriod}>/{config.period}</Text>
-            </>
-          )}
+          <Text style={styles.tierPrice}>{config.displayPrice}</Text>
+          <Text style={styles.tierPeriod}>per {config.period}</Text>
         </View>
 
         <View style={styles.tokenInfo}>
@@ -86,7 +77,7 @@ export default function PremiumScreen() {
 
         <View style={styles.prosConsSection}>
           <Text style={styles.sectionLabel}>Pros ({config.name})</Text>
-          {config.pros.slice(0, 3).map((pro, idx) => (
+          {config.pros.map((pro, idx) => (
             <View key={idx} style={styles.proRow}>
               <Check color={colors.primary} size={14} strokeWidth={3} />
               <Text style={styles.proText} numberOfLines={2}>{pro}</Text>
@@ -94,7 +85,7 @@ export default function PremiumScreen() {
           ))}
           
           <Text style={[styles.sectionLabel, styles.consLabel]}>Cons ({config.name})</Text>
-          {config.cons.slice(0, 2).map((con, idx) => (
+          {config.cons.map((con, idx) => (
             <View key={idx} style={styles.conRow}>
               <View style={styles.conBullet} />
               <Text style={styles.conText} numberOfLines={2}>{con}</Text>
@@ -194,7 +185,7 @@ export default function PremiumScreen() {
             <View style={styles.trustNote}>
               <Shield color={colors.textSecondary} size={16} />
               <Text style={styles.trustText}>
-                No hidden fees. Cancel anytime. Licensed lenders only.
+                No hidden fees. Cancel anytime.
               </Text>
             </View>
           </Animated.View>

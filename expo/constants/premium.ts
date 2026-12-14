@@ -3,37 +3,35 @@ export type SubscriptionTier = 'basic' | 'plus' | 'pro';
 export const TIER_CONFIG = {
   basic: {
     name: 'Basic',
-    tagline: '7-Day Free Trial',
-    price: 9.99,
-    displayPrice: '$9.99',
+    tagline: '',
+    price: 0,
+    displayPrice: '$0',
     period: 'month',
     tokens: 5,
-    tokensRefill: 5,
-    description: 'Start with a 7-day free trial, then $9.99/month',
-    trialDays: 7,
+    tokensRefill: 0,
+    description: '$0 per month',
+    trialDays: 0,
     features: [
-      'No risk: Try the app with 5 free tokens to test advanced features',
-      'Access to core tools: view loan and car offers, simple comparisons, and basic tracking',
-      'Great for first-time users who just want to see how the app works',
+      'No risk: Try the app with 5 free tokens to test advanced features.',
+      'Access to core tools: view loans, simple comparisons, and basic tracking.',
+      'Great for first-time users who just want to see how the app works.',
     ],
     limitations: [
-      'Lower token count than Plus or Pro plans',
-      'Limited advanced alerts and P2P tools',
-      'No priority support',
+      'Expanded features',
+      'No advanced alerts, P2P tools, or priority support',
     ],
     pros: [
-      'No risk: Try the app with 5 free tokens to test advanced features',
-      'Access to core tools: view loan and car offers, simple comparisons, and basic tracking',
-      'Great for first-time users who just want to see how the app works',
+      'No risk: Try the app with 5 free tokens to test advanced features.',
+      'Access to core tools: view loans, simple comparisons, and basic tracking.',
+      'Great for first-time users who just want to see how the app works.',
     ],
     cons: [
-      'Lower token count than Plus or Pro plans',
-      'Limited advanced alerts and P2P tools',
-      'No priority support',
+      'Expanded features',
+      'No advanced alerts, P2P tools, or priority support',
     ],
-    whyChoose: 'You\'re curious and just want to test the app on one or two deals. You don\'t compare offers often and don\'t need ongoing tools yet.',
-    cta: '7-day free trial, then $9.99/month.',
-    postTrialPrice: 9.99,
+    whyChoose: 'You want to try the app and use the core comparison and tracking tools.',
+    cta: '$0 per month.',
+    postTrialPrice: 0,
   },
   plus: {
     name: 'Plus',
@@ -43,67 +41,57 @@ export const TIER_CONFIG = {
     period: 'month',
     tokens: 20,
     tokensRefill: 20,
-    description: 'Best value for people who regularly check and optimize deals',
+    description: '$19.99 per month',
     features: [
-      'Monthly token refill (20 tokens/month) so you can keep running smart checks',
-      'Deep loan comparisons: total cost, payoff date, interest vs principal',
-      '"What-if" simulations: see how changing term, payment, or paying extra affects your total cost',
-      'Refinance and "you can save $X" alerts across your active loans',
-      'Higher limits than Basic for saved cars/loans and tracked scenarios',
+      '24/7 support security',
+      'Monthly token refill (20 tokens/month) so you can keep running smart checks.',
+      '"What-if" simulations: see how changing term, payment, or paying extra affects your total cost.',
+      'Limited P2P and deal review.',
+      'Premium support',
     ],
     limitations: [
-      'Token cap: heavy users can still run out if they run lots of scans every month',
-      'Limited P2P/deal-review actions compared to Pro',
-      'No concierge-style human review or business-level tools',
+      'AI integration',
     ],
     pros: [
-      'Monthly token refill (20 tokens/month) so you can keep running smart checks',
-      'Deep loan comparisons: total cost, payoff date, interest vs principal',
-      '"What-if" simulations: see how changing term, payment, or paying extra affects your total cost',
-      'Refinance and "you can save $X" alerts across your active loans',
-      'Higher limits than Basic for saved cars/loans and tracked scenarios',
+      '24/7 support security',
+      'Monthly token refill (20 tokens/month) so you can keep running smart checks.',
+      '"What-if" simulations: see how changing term, payment, or paying extra affects your total cost.',
+      'Limited P2P and deal review.',
+      'Premium support',
     ],
     cons: [
-      'Token cap: heavy users can still run out if they run lots of scans every month',
-      'Limited P2P/deal-review actions compared to Pro',
-      'No concierge-style human review or business-level tools',
+      'AI integration',
     ],
-    whyChoose: 'You compare loans or car deals a few times a month and want to avoid bad offers. You want real savings insights (not just rates) without committing to a high-priced plan. Best balance of price vs power for most users.',
-    cta: 'Best value for people who regularly check and optimize their deals.',
+    whyChoose: 'You want a monthly token refill, what-if simulations, and premium support.',
+    cta: '$19.99 per month.',
   },
   pro: {
     name: 'Pro',
-    tagline: 'POWER USER',
+    tagline: '',
     price: 29.99,
     displayPrice: '$29.99',
     period: 'month',
     tokens: 80,
     tokensRefill: 80,
-    description: 'Built for serious deal hunters and small businesses',
+    description: '$29.99 per month',
     features: [
-      'Large monthly token refill (80 tokens/month) for heavy usage',
-      'All Plus features, with much higher limits on comparisons, what-ifs, and refinance scans',
-      'More P2P and deal-review actions each month (e.g., multiple loan requests, more reviews)',
-      'Extra tools for multiple cars, properties, or business financing in one account',
-      'Priority support and faster responses when something is urgent',
+      'Large monthly token refill (80 tokens/month).',
+      'All Plus features, with much higher limits on comparisons, what-ifs, and refinance options.',
+      'More P2P and deal review actions each month, including multiple loan requests and more reviews.',
+      'Extra tools for multiple cars, properties, or business financing in one account.',
+      'Priority support and faster responses.',
     ],
-    limitations: [
-      'Higher monthly cost than Plus',
-      'Overkill if you only run a handful of comparisons per year',
-    ],
+    limitations: [],
     pros: [
-      'Large monthly token refill (80 tokens/month) for heavy usage',
-      'All Plus features, with much higher limits on comparisons, what-ifs, and refinance scans',
-      'More P2P and deal-review actions each month (e.g., multiple loan requests, more reviews)',
-      'Extra tools for multiple cars, properties, or business financing in one account',
-      'Priority support and faster responses when something is urgent',
+      'Large monthly token refill (80 tokens/month).',
+      'All Plus features, with much higher limits on comparisons, what-ifs, and refinance options.',
+      'More P2P and deal review actions each month, including multiple loan requests and more reviews.',
+      'Extra tools for multiple cars, properties, or business financing in one account.',
+      'Priority support and faster responses.',
     ],
-    cons: [
-      'Higher monthly cost than Plus',
-      'Overkill if you only run a handful of comparisons per year',
-    ],
-    whyChoose: 'You\'re a power user, side-hustler, or small business owner comparing lots of deals. You want to constantly scout better rates and never hit token limits when it matters. You see your borrowing and deals as something to actively manage like a portfolio, not just "set and forget."',
-    cta: 'Built for serious deal hunters and small businesses who live in the numbers.',
+    cons: [],
+    whyChoose: 'You want the higher token refill, higher limits, and priority support.',
+    cta: '$29.99 per month.',
   },
 } as const;
 
@@ -113,18 +101,6 @@ export const PREMIUM_PRICING = {
     displayPrice: '$19.99',
     period: 'month',
     periodShort: 'mo',
-  },
-  yearly: {
-    price: 99.99,
-    displayPrice: '$99.99',
-    period: 'year',
-    periodShort: 'yr',
-    monthlyEquivalent: 8.33,
-    savingsPercent: 58,
-  },
-  trial: {
-    days: 7,
-    description: '7-Day Free Trial',
   },
 } as const;
 
@@ -150,17 +126,6 @@ export const TOKEN_ACTIONS = {
     description: 'Request peer-to-peer loan from marketplace',
   },
 } as const;
-
-export function calculateSavings(): number {
-  const yearlyMonthly = PREMIUM_PRICING.monthly.price * 12;
-  const yearly = PREMIUM_PRICING.yearly.price;
-  return Math.round(((yearlyMonthly - yearly) / yearlyMonthly) * 100);
-}
-
-export function getPremiumPriceDisplay(plan: 'monthly' | 'yearly'): string {
-  const config = PREMIUM_PRICING[plan];
-  return `${config.displayPrice}/${config.periodShort}`;
-}
 
 export function getTierName(tier: SubscriptionTier): string {
   return TIER_CONFIG[tier].name;
