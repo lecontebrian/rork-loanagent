@@ -2,28 +2,47 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Switch, Alert } f
 import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, Lock, ScanFace, Eye, Shield, Key, Smartphone, AlertTriangle, MessageSquare } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import { useProduct } from '@/contexts/ProductContext';
+import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 import React, { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function SecuritySettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { security, updateSecurity } = useProduct();
+  const { biometricEnabled, twoFactorEnabled, phoneNumber, loginNotifications } = security;
 
-  const [biometricEnabled, setBiometricEnabled] = useState(false);
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [loginNotifications, setLoginNotifications] = useState(true);
-  const [dataEncryption, setDataEncryption] = useState(true);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [currentPasscode, setCurrentPasscode] = useState('');
+  const [nextPasscode, setNextPasscode] = useState('');
+  const [confirmPasscode, setConfirmPasscode] = useState('');
+  const [smsOpen, setSmsOpen] = useState(false);
+  const [smsDraft, setSmsDraft] = useState('');
 
   const handleChangePassword = () => {
-    Alert.alert(
-      'Change Password',
-      'You will be redirected to change your password',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Continue', onPress: () => console.log('Change password') }
-      ]
-    );
+    setCurrentPasscode('');
+    setNextPasscode('');
+    setConfirmPasscode('');
+    setPasswordOpen(true);
+  };
+
+  const savePasscode = () => {
+    if (security.passcode && currentPasscode !== security.passcode) {
+      Alert.alert('Current passcode', 'That does not match the passcode saved on this device.');
+      return;
+    }
+    if (!/^\d{4,6}$/.test(nextPasscode)) {
+      Alert.alert('New passcode', 'Use 4 to 6 digits. This passcode stays on the device and is not a bank password.');
+      return;
+    }
+    if (nextPasscode !== confirmPasscode) {
+      Alert.alert('Confirm passcode', 'The two new passcodes do not match.');
+      return;
+    }
+    updateSecurity({ passcode: nextPasscode });
+    setPasswordOpen(false);
+    Alert.alert('Passcode saved', 'You can use this device passcode the next time you change it.');
   };
 
   const handleBiometricToggle = (value: boolean) => {
@@ -36,7 +55,7 @@ export default function SecuritySettingsScreen() {
           { 
             text: 'Enable Face ID', 
             onPress: () => {
-              setBiometricEnabled(true);
+              updateSecurity({ biometricEnabled: true });
               Alert.alert('Face ID Enabled', 'You can now use Face ID to log in to your account.');
             }
           }
@@ -48,7 +67,7 @@ export default function SecuritySettingsScreen() {
         'You will need to use your password to log in.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Disable', style: 'destructive', onPress: () => setBiometricEnabled(false) }
+          { text: 'Disable', style: 'destructive', onPress: () => updateSecurity({ biometricEnabled: false }) }
         ]
       );
     }
@@ -56,40 +75,8 @@ export default function SecuritySettingsScreen() {
 
   const handle2FAToggle = (value: boolean) => {
     if (value) {
-      Alert.prompt(
-        'Enable SMS Verification',
-        'Enter your phone number to receive verification codes via text message.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { 
-            text: 'Send Code', 
-            onPress: (phone?: string) => {
-              if (phone && phone.length >= 10) {
-                setPhoneNumber(phone);
-                Alert.alert(
-                  'Verification Code Sent',
-                  `A 6-digit code has been sent to ${phone}. Enter it below to complete setup.`,
-                  [
-                    { text: 'Cancel', style: 'cancel' },
-                    {
-                      text: 'Verify',
-                      onPress: () => {
-                        setTwoFactorEnabled(true);
-                        Alert.alert('SMS Verification Enabled', 'You will receive a text message code each time you log in.');
-                      }
-                    }
-                  ]
-                );
-              } else {
-                Alert.alert('Invalid Phone Number', 'Please enter a valid phone number.');
-              }
-            }
-          }
-        ],
-        'plain-text',
-        '',
-        'phone-pad'
-      );
+      setSmsDraft(phoneNumber);
+      setSmsOpen(true);
     } else {
       Alert.alert(
         'Disable SMS Verification',
@@ -100,8 +87,7 @@ export default function SecuritySettingsScreen() {
             text: 'Disable', 
             style: 'destructive', 
             onPress: () => {
-              setTwoFactorEnabled(false);
-              setPhoneNumber('');
+              updateSecurity({ twoFactorEnabled: false, phoneNumber: '' });
             }
           }
         ]
@@ -109,12 +95,23 @@ export default function SecuritySettingsScreen() {
     }
   };
 
+  const enableSms = () => {
+    const digits = smsDraft.replace(/\D/g, '');
+    if (digits.length < 10) {
+      Alert.alert('Phone number', 'Enter a 10-digit mobile number. Texts are not sent until an SMS provider is connected.');
+      return;
+    }
+    updateSecurity({ twoFactorEnabled: true, phoneNumber: smsDraft.trim() });
+    setSmsOpen(false);
+    Alert.alert('SMS verification saved', 'The number is stored on this device. A live code will be sent once an SMS provider is connected.');
+  };
+
   const handleViewActiveSessions = () => {
-    Alert.alert('Active Sessions', 'Feature coming soon - View and manage devices logged into your account');
+    router.push('/settings/sessions' as never);
   };
 
   const handlePrivacySettings = () => {
-    Alert.alert('Privacy Settings', 'Feature coming soon - Manage your data privacy preferences');
+    router.push('/settings/privacy' as never);
   };
 
   return (
@@ -172,7 +169,7 @@ export default function SecuritySettingsScreen() {
                   title="Login Notifications"
                   subtitle="Alert for new device logins"
                   value={loginNotifications}
-                  onValueChange={setLoginNotifications}
+                  onValueChange={(value) => updateSecurity({ loginNotifications: value })}
                 />
                 <ActionItem
                   icon={<Smartphone color={colors.primary} size={20} strokeWidth={2} />}
@@ -191,8 +188,8 @@ export default function SecuritySettingsScreen() {
                   icon={<Lock color={colors.primary} size={20} strokeWidth={2} />}
                   title="Data Encryption"
                   subtitle="Encrypt your personal data"
-                  value={dataEncryption}
-                  onValueChange={setDataEncryption}
+                  value
+                  onValueChange={() => undefined}
                   disabled
                 />
                 <ActionItem
@@ -216,6 +213,28 @@ export default function SecuritySettingsScreen() {
           </View>
         </ScrollView>
       </View>
+      <FormModal
+        visible={passwordOpen}
+        title="Device passcode"
+        subtitle="This is stored only on this device. It is not your bank password."
+        onClose={() => setPasswordOpen(false)}
+      >
+        {security.passcode ? (
+          <ModalField label="Current passcode" value={currentPasscode} onChangeText={setCurrentPasscode} secureTextEntry keyboardType="number-pad" />
+        ) : null}
+        <ModalField label="New passcode" value={nextPasscode} onChangeText={setNextPasscode} secureTextEntry keyboardType="number-pad" placeholder="4–6 digits" />
+        <ModalField label="Confirm passcode" value={confirmPasscode} onChangeText={setConfirmPasscode} secureTextEntry keyboardType="number-pad" />
+        <ModalButton label="Save passcode" onPress={savePasscode} />
+      </FormModal>
+      <FormModal
+        visible={smsOpen}
+        title="SMS verification"
+        subtitle="Codes are not sent until an SMS provider is connected. The number is saved on this device."
+        onClose={() => setSmsOpen(false)}
+      >
+        <ModalField label="Mobile number" value={smsDraft} onChangeText={setSmsDraft} keyboardType="phone-pad" placeholder="(555) 123-4567" />
+        <ModalButton label="Save number" onPress={enableSms} />
+      </FormModal>
     </>
   );
 }

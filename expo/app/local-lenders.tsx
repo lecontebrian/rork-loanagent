@@ -1,10 +1,12 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, TextInput, Alert, Share, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, TextInput, Alert, Share, Image, Linking } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, MapPin, Search, Star, Phone, Globe, Navigation, Award, Filter, Bookmark, Share2, Settings } from 'lucide-react-native';
 import ScreenMenu from '@/components/ScreenMenu';
 import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useProduct } from '@/contexts/ProductContext';
+import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 
 import { BANKS } from '@/constants/banks';
 
@@ -23,27 +25,36 @@ interface LocalLender {
   brandColor: string;
 }
 
-const sampleLenders: LocalLender[] = BANKS.map((bank, index) => ({
-  id: String(index + 1),
-  name: bank.name,
-  logo: bank.logo,
-  type: 'national-bank',
-  distance: `${(Math.random() * 5 + 0.5).toFixed(1)} miles`,
-  rating: 4.5 + (Math.random() * 0.5),
-  members: `${(Math.floor(Math.random() * 50) + 10)}M+`,
-  specialties: ['Auto Loans', 'Personal Loans', 'Mortgages', 'Refinance'],
-  phone: '(800) 555-0199',
-  website: `www.${bank.name.toLowerCase().replace(/[^a-z]/g, '')}.com`,
-  benefits: ['Nationwide access', 'Mobile banking', '24/7 Support'],
-  brandColor: bank.color,
-}));
+const LENDER_TYPES: LocalLender['type'][] = ['national-bank', 'credit-union', 'community-bank', 'cdfi'];
+const SPECIALTY_SETS = [
+  ['Auto Loans', 'Personal Loans'],
+  ['Mortgages', 'Refinance'],
+  ['Small Business', 'Personal Loans'],
+  ['Credit Builder', 'Auto Loans'],
+];
 
 export default function LocalLendersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [lenders] = useState(sampleLenders);
+  const { savedLenderIds, toggleSavedLender, lenderFilters, setLenderFilters, lenderCity, setLenderCity } = useProduct();
+  const lenders = useMemo<LocalLender[]>(() => BANKS.map((bank, index) => ({
+    id: String(index + 1),
+    name: bank.name,
+    logo: bank.logo,
+    type: LENDER_TYPES[index % LENDER_TYPES.length],
+    distance: `${(0.6 + (index % 10) * 0.7).toFixed(1)} miles`,
+    rating: Number((4.2 + (index % 6) * 0.12).toFixed(1)),
+    members: `${10 + (index % 40)}M+`,
+    specialties: SPECIALTY_SETS[index % SPECIALTY_SETS.length],
+    phone: `(800) 555-${String(1000 + index).padStart(4, '0')}`,
+    website: `https://www.${bank.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
+    benefits: ['Mobile banking', 'Local decisioning', 'Member support'],
+    brandColor: bank.color,
+  })), []);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<'all' | LocalLender['type']>('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [cityDraft, setCityDraft] = useState(lenderCity);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -62,10 +73,14 @@ export default function LocalLendersScreen() {
   ];
 
   const filteredLenders = lenders.filter(lender => {
+    const miles = parseFloat(lender.distance);
     const matchesSearch = lender.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          lender.specialties.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesType = selectedType === 'all' || lender.type === selectedType;
-    return matchesSearch && matchesType;
+    const matchesRating = lender.rating >= lenderFilters.minRating;
+    const matchesDistance = Number.isFinite(miles) && miles <= lenderFilters.maxMiles;
+    const matchesSaved = !lenderFilters.savedOnly || savedLenderIds.includes(lender.id);
+    return matchesSearch && matchesType && matchesRating && matchesDistance && matchesSaved;
   });
 
   const getTypeBadgeColor = (type: LocalLender['type']) => {
@@ -109,13 +124,13 @@ export default function LocalLendersScreen() {
               {
                 icon: Filter,
                 label: 'Advanced Filters',
-                onPress: () => Alert.alert('Filters', 'Apply advanced search filters'),
+                onPress: () => setFiltersOpen(true),
                 color: colors.primary,
               },
               {
                 icon: Bookmark,
                 label: 'Saved Lenders',
-                onPress: () => Alert.alert('Saved', 'View your bookmarked lenders'),
+                onPress: () => setLenderFilters({ savedOnly: !lenderFilters.savedOnly }),
                 color: colors.warning,
               },
               {
@@ -124,7 +139,7 @@ export default function LocalLendersScreen() {
                 onPress: async () => {
                   try {
                     await Share.share({
-                      message: 'Check out this local lender!',
+                      message: `Lenders near ${lenderCity} in Loan Agent.`,
                     });
                   } catch (error) {
                     console.error('Share error:', error);
@@ -152,9 +167,16 @@ export default function LocalLendersScreen() {
             </View>
             <View style={styles.locationInfo}>
               <Text style={styles.locationTitle}>Showing lenders near:</Text>
-              <Text style={styles.locationAddress}>San Francisco, CA</Text>
+              <Text style={styles.locationAddress}>{lenderCity}</Text>
             </View>
-            <TouchableOpacity style={styles.changeButton} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={styles.changeButton}
+              activeOpacity={0.7}
+              onPress={() => {
+                setCityDraft(lenderCity);
+                setFiltersOpen(true);
+              }}
+            >
               <Text style={styles.changeButtonText}>Change</Text>
             </TouchableOpacity>
           </Animated.View>
@@ -215,7 +237,16 @@ export default function LocalLendersScreen() {
                   <View style={styles.lenderHeaderContent}>
                     <Image source={{ uri: lender.logo }} style={styles.lenderLogo} resizeMode="contain" />
                     <View style={styles.lenderInfo}>
-                      <Text style={styles.lenderName}>{lender.name}</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <Text style={styles.lenderName}>{lender.name}</Text>
+                        <TouchableOpacity onPress={() => toggleSavedLender(lender.id)} hitSlop={8}>
+                          <Bookmark
+                            color={savedLenderIds.includes(lender.id) ? colors.warning : colors.textTertiary}
+                            size={18}
+                            fill={savedLenderIds.includes(lender.id) ? colors.warning : 'transparent'}
+                          />
+                        </TouchableOpacity>
+                      </View>
                       <View style={styles.lenderMeta}>
                         <View style={[styles.typeBadge, { backgroundColor: (lender.brandColor || getTypeBadgeColor(lender.type)) + '20' }]}>
                           <Text style={[styles.typeBadgeText, { color: lender.brandColor || getTypeBadgeColor(lender.type) }]}>
@@ -266,15 +297,27 @@ export default function LocalLendersScreen() {
                 </View>
 
                 <View style={styles.lenderActions}>
-                  <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
+                  <TouchableOpacity
+                    style={styles.actionButton}
+                    activeOpacity={0.7}
+                    onPress={() => Linking.openURL(`tel:${lender.phone.replace(/[^\d+]/g, '')}`).catch(() => Alert.alert('Call', lender.phone))}
+                  >
                     <Phone color={lender.brandColor || colors.primary} size={18} strokeWidth={2.5} />
                     <Text style={styles.actionButtonText}>Call</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
+                  <TouchableOpacity
+                    style={styles.actionButton}
+                    activeOpacity={0.7}
+                    onPress={() => Linking.openURL(lender.website).catch(() => Alert.alert('Website', 'Could not open the site.'))}
+                  >
                     <Globe color={lender.brandColor || colors.success} size={18} strokeWidth={2.5} />
                     <Text style={styles.actionButtonText}>Website</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={[styles.actionButton, styles.actionButtonPrimary, { backgroundColor: lender.brandColor || colors.primary }]} activeOpacity={0.7}>
+                  <TouchableOpacity
+                    style={[styles.actionButton, styles.actionButtonPrimary, { backgroundColor: lender.brandColor || colors.primary }]}
+                    activeOpacity={0.7}
+                    onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent(`${lender.name} ${lenderCity}`)}`).catch(() => Alert.alert('Directions', 'Could not open maps.'))}
+                  >
                     <Text style={styles.actionButtonTextPrimary}>Get Directions</Text>
                   </TouchableOpacity>
                 </View>
@@ -288,13 +331,33 @@ export default function LocalLendersScreen() {
                 <MapPin color={colors.textTertiary} size={32} strokeWidth={1.5} />
               </View>
               <Text style={styles.emptyText}>No lenders found</Text>
-              <Text style={styles.emptySubtext}>Try adjusting your search or filters</Text>
+              <Text style={styles.emptySubtext}>{lenderFilters.savedOnly ? 'Save a lender with the bookmark, or turn off Saved.' : 'Try adjusting your search or filters'}</Text>
             </View>
           )}
 
           <View style={{ height: 40 }} />
         </ScrollView>
       </View>
+      <FormModal visible={filtersOpen} title="Lender filters" subtitle={lenderFilters.savedOnly ? 'Showing saved lenders.' : 'Distance and rating apply to the list.'} onClose={() => setFiltersOpen(false)}>
+        <ModalField label="City" value={cityDraft} onChangeText={setCityDraft} placeholder="Austin, TX" />
+        <Text style={{ color: colors.textSecondary, marginBottom: 8 }}>Minimum rating</Text>
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          {[0, 4, 4.5].map((rating) => (
+            <TouchableOpacity key={rating} onPress={() => setLenderFilters({ minRating: rating })} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: lenderFilters.minRating === rating ? colors.primary : colors.surface }}>
+              <Text style={{ color: lenderFilters.minRating === rating ? colors.black : colors.text, fontWeight: '700' }}>{rating === 0 ? 'Any' : `${rating}+`}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <Text style={{ color: colors.textSecondary, marginBottom: 8 }}>Maximum distance</Text>
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          {[5, 15, 50].map((miles) => (
+            <TouchableOpacity key={miles} onPress={() => setLenderFilters({ maxMiles: miles })} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: lenderFilters.maxMiles === miles ? colors.primary : colors.surface }}>
+              <Text style={{ color: lenderFilters.maxMiles === miles ? colors.black : colors.text, fontWeight: '700' }}>{miles} mi</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <ModalButton label="Apply" onPress={() => { setLenderCity(cityDraft.trim() || lenderCity); setFiltersOpen(false); }} />
+      </FormModal>
     </>
   );
 }

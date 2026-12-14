@@ -7,6 +7,8 @@ import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
+import { answerFinancialQuestion } from '@/lib/localAdvisor';
 
 interface Message {
   id: string;
@@ -19,7 +21,9 @@ export default function AIAssistantScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { userProfile, creditInfo } = useApp();
+  const { ready, assistantTranscript, setAssistantTranscript, addDocument } = useProduct();
   const [messages, setMessages] = useState<Message[]>([]);
+  const hydrated = useRef(false);
   const [inputMessage, setInputMessage] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -32,6 +36,29 @@ export default function AIAssistantScreen() {
       useNativeDriver: true,
     }).start();
   }, [fadeAnim]);
+
+  useEffect(() => {
+    if (!ready || hydrated.current) return;
+    hydrated.current = true;
+    if (assistantTranscript.length > 0) {
+      setMessages(assistantTranscript.map((turn) => ({
+        id: turn.id,
+        role: turn.role,
+        content: turn.content,
+        timestamp: new Date(turn.timestamp),
+      })));
+    }
+  }, [ready, assistantTranscript]);
+
+  useEffect(() => {
+    if (!hydrated.current) return;
+    setAssistantTranscript(messages.map((message) => ({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      timestamp: message.timestamp.toISOString(),
+    })));
+  }, [messages, setAssistantTranscript]);
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -53,21 +80,33 @@ export default function AIAssistantScreen() {
       setMessages(prev => [...prev, userMessage]);
       setInputMessage('');
 
+      const asked = inputMessage;
       setTimeout(() => {
         const assistantMessage: Message = {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `I understand you want to know about "${inputMessage}". Based on your credit score of ${creditInfo?.score || 700} and your financial profile, I can help you with personalized advice and recommendations.`,
+          content: answerFinancialQuestion(asked, {
+            name: userProfile?.firstName,
+            creditScore: creditInfo?.score,
+            annualIncome: userProfile?.employment.annualIncome,
+          }),
           timestamp: new Date(),
         };
         setMessages(prev => [...prev, assistantMessage]);
-      }, 1000);
+      }, 400);
     }
   };
 
   const toggleRecording = () => {
     if (Platform.OS === 'web') {
-      console.log('Voice recording not available on web');
+      Alert.alert(
+        'Voice input',
+        'The microphone needs the iOS or Android app. You can type, or insert a sample question.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Insert prompt', onPress: () => setInputMessage('What loans am I eligible for?') },
+        ]
+      );
       return;
     }
     setIsRecording(!isRecording);
@@ -120,7 +159,19 @@ export default function AIAssistantScreen() {
               {
                 icon: FileText,
                 label: 'Save Transcript',
-                onPress: () => Alert.alert('Save', 'Conversation saved to your documents'),
+                onPress: () => {
+                  if (messages.length === 0) {
+                    Alert.alert('Nothing to save', 'Start a conversation first.');
+                    return;
+                  }
+                  addDocument({
+                    name: `Assistant chat ${new Date().toLocaleDateString()}`,
+                    type: 'other',
+                    fileUrl: '',
+                    size: Math.max(0.1, messages.length * 0.05),
+                  });
+                  Alert.alert('Saved', 'A copy was added to Document Vault.');
+                },
                 color: colors.info,
               },
               {
@@ -129,7 +180,9 @@ export default function AIAssistantScreen() {
                 onPress: async () => {
                   try {
                     await Share.share({
-                      message: 'Check out this AI Assistant conversation!',
+                      message: messages.length
+                        ? messages.map((message) => `${message.role}: ${message.content}`).join('\n\n')
+                        : 'Loan Agent assistant',
                     });
                   } catch (error) {
                     console.error('Share error:', error);

@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Animated, Share, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Share, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, Plus, TrendingDown, TrendingUp, Wallet, ShoppingBag, Home, Car, Coffee, ChevronRight, Calendar, Download, Share2, Bell, Settings } from 'lucide-react-native';
@@ -6,30 +6,23 @@ import ScreenMenu from '@/components/ScreenMenu';
 import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
-import { BudgetCategory, Transaction } from '@/types';
-
-const sampleCategories: BudgetCategory[] = [
-  { id: 'housing', name: 'Housing', icon: 'home', budgeted: 1800, spent: 1800, color: '#FF375F' },
-  { id: 'transport', name: 'Transportation', icon: 'car', budgeted: 500, spent: 380, color: '#0A84FF' },
-  { id: 'food', name: 'Food & Dining', icon: 'coffee', budgeted: 600, spent: 520, color: '#FF9500' },
-  { id: 'shopping', name: 'Shopping', icon: 'shopping', budgeted: 400, spent: 285, color: '#BF5AF2' },
-  { id: 'bills', name: 'Bills & Utilities', icon: 'wallet', budgeted: 350, spent: 340, color: '#30D158' },
-];
-
-const sampleTransactions: Transaction[] = [
-  { id: '1', date: new Date().toISOString(), description: 'Rent Payment', amount: 1800, category: 'housing', type: 'expense' },
-  { id: '2', date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), description: 'Grocery Store', amount: 125, category: 'food', type: 'expense' },
-  { id: '3', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), description: 'Gas Station', amount: 65, category: 'transport', type: 'expense' },
-  { id: '4', date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), description: 'Salary Deposit', amount: 5000, category: 'income', type: 'income' },
-  { id: '5', date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(), description: 'Online Shopping', amount: 145, category: 'shopping', type: 'expense' },
-];
+import { useProduct } from '@/contexts/ProductContext';
+import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 
 export default function BudgetTrackerScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [categories, setCategories] = useState(sampleCategories);
-  const [transactions, setTransactions] = useState(sampleTransactions);
+  const { categories, transactions, budgetAlert, addTransaction, updateCategoryBudget, setBudgetAlert } = useProduct();
   const [selectedTab, setSelectedTab] = useState<'overview' | 'transactions'>('overview');
+  const [txOpen, setTxOpen] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState<string | null>(null);
+  const [description, setDescription] = useState('');
+  const [amount, setAmount] = useState('');
+  const [txType, setTxType] = useState<'expense' | 'income'>('expense');
+  const [txCategory, setTxCategory] = useState(categories[0]?.id || 'food');
+  const [budgetDraft, setBudgetDraft] = useState('');
+  const [thresholdDraft, setThresholdDraft] = useState(String(budgetAlert.thresholdPercent));
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -46,6 +39,26 @@ export default function BudgetTrackerScreen() {
   const totalExpenses = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
   const remaining = totalBudgeted - totalSpent;
   const savingsRate = totalIncome > 0 ? ((totalIncome - totalExpenses) / totalIncome * 100) : 0;
+
+  const saveTransaction = () => {
+    const value = Number(amount);
+    if (!description.trim() || !Number.isFinite(value) || value <= 0) {
+      Alert.alert('Transaction', 'Enter a description and an amount greater than zero.');
+      return;
+    }
+    const result = addTransaction({
+      description: description.trim(),
+      amount: value,
+      category: txType === 'income' ? 'income' : txCategory,
+      type: txType,
+    });
+    setDescription('');
+    setAmount('');
+    setTxOpen(false);
+    if (result.overBudget) {
+      Alert.alert('Budget alert', `${result.overBudget.name} is at or above ${budgetAlert.thresholdPercent}% of its budget.`);
+    }
+  };
 
   const getIconForCategory = (icon: string) => {
     switch (icon) {
@@ -78,13 +91,26 @@ export default function BudgetTrackerScreen() {
               {
                 icon: Plus,
                 label: 'Add Transaction',
-                onPress: () => Alert.alert('Add Transaction', 'Record a new expense or income'),
+                onPress: () => setTxOpen(true),
                 color: colors.primary,
               },
               {
                 icon: Download,
                 label: 'Export Report',
-                onPress: () => Alert.alert('Export', 'Download your budget report as PDF'),
+                onPress: async () => {
+                  const lines = [
+                    'Loan Agent budget',
+                    `Income $${totalIncome.toLocaleString()}`,
+                    `Expenses $${totalExpenses.toLocaleString()}`,
+                    `Budgeted $${totalBudgeted.toLocaleString()} · Spent $${totalSpent.toLocaleString()}`,
+                    ...transactions.slice(0, 12).map((item) => `${item.type === 'income' ? '+' : '-'}$${item.amount} ${item.description}`),
+                  ];
+                  try {
+                    await Share.share({ message: lines.join('\n') });
+                  } catch (error) {
+                    console.error('Share error:', error);
+                  }
+                },
                 color: colors.success,
               },
               {
@@ -104,7 +130,10 @@ export default function BudgetTrackerScreen() {
               {
                 icon: Bell,
                 label: 'Budget Alerts',
-                onPress: () => Alert.alert('Alerts', 'Manage budget threshold notifications'),
+                onPress: () => {
+                  setThresholdDraft(String(budgetAlert.thresholdPercent));
+                  setAlertOpen(true);
+                },
                 color: colors.warning,
               },
               {
@@ -150,10 +179,10 @@ export default function BudgetTrackerScreen() {
                 </View>
               </View>
               <View style={styles.progressBar}>
-                <View style={[styles.progressFill, { width: `${(totalSpent / totalBudgeted) * 100}%` }]} />
+                <View style={[styles.progressFill, { width: `${totalBudgeted > 0 ? Math.min(100, (totalSpent / totalBudgeted) * 100) : 0}%` }]} />
               </View>
               <Text style={styles.progressText}>
-                {((totalSpent / totalBudgeted) * 100).toFixed(0)}% of budget used
+                {totalBudgeted > 0 ? ((totalSpent / totalBudgeted) * 100).toFixed(0) : 0}% of budget used
               </Text>
             </LinearGradient>
           </Animated.View>
@@ -201,7 +230,7 @@ export default function BudgetTrackerScreen() {
               <Text style={styles.sectionTitle}>Budget Categories</Text>
               {categories.map((category) => {
                 const IconComponent = getIconForCategory(category.icon);
-                const percentage = (category.spent / category.budgeted) * 100;
+                const percentage = category.budgeted > 0 ? (category.spent / category.budgeted) * 100 : 0;
                 const isOverBudget = percentage > 100;
 
                 return (
@@ -209,6 +238,10 @@ export default function BudgetTrackerScreen() {
                     key={category.id}
                     style={styles.categoryCard}
                     activeOpacity={0.85}
+                    onPress={() => {
+                      setBudgetOpen(category.id);
+                      setBudgetDraft(String(category.budgeted));
+                    }}
                   >
                     <View style={styles.categoryHeader}>
                       <View style={styles.categoryInfo}>
@@ -244,6 +277,9 @@ export default function BudgetTrackerScreen() {
           ) : (
             <View style={styles.transactionsContainer}>
               <Text style={styles.sectionTitle}>Recent Transactions</Text>
+              {transactions.length === 0 ? (
+                <Text style={styles.sectionTitle}>No transactions yet. Add one from the menu.</Text>
+              ) : null}
               {transactions.map((transaction) => {
                 const isIncome = transaction.type === 'income';
                 return (
@@ -285,6 +321,62 @@ export default function BudgetTrackerScreen() {
           <View style={{ height: 40 }} />
         </ScrollView>
       </View>
+      <FormModal visible={txOpen} title="Add transaction" subtitle="Saved on this device and reflected in the category totals." onClose={() => setTxOpen(false)}>
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          {(['expense', 'income'] as const).map((type) => (
+            <TouchableOpacity key={type} onPress={() => setTxType(type)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: txType === type ? colors.primary : colors.surface }}>
+              <Text style={{ color: txType === type ? colors.black : colors.text, fontWeight: '700' }}>{type === 'expense' ? 'Expense' : 'Income'}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <ModalField label="Description" value={description} onChangeText={setDescription} placeholder="Grocery store" />
+        <ModalField label="Amount" value={amount} onChangeText={setAmount} placeholder="42.50" keyboardType="decimal-pad" />
+        {txType === 'expense' ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+            {categories.map((category) => (
+              <TouchableOpacity key={category.id} onPress={() => setTxCategory(category.id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: txCategory === category.id ? colors.primary : colors.surface }}>
+                <Text style={{ color: txCategory === category.id ? colors.black : colors.text }}>{category.name}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
+        <ModalButton label="Save transaction" onPress={saveTransaction} />
+      </FormModal>
+      <FormModal visible={alertOpen} title="Budget alerts" subtitle="Warn when a category reaches this percent of its budget." onClose={() => setAlertOpen(false)}>
+        <ModalField label="Threshold percent" value={thresholdDraft} onChangeText={setThresholdDraft} keyboardType="number-pad" />
+        <ModalButton
+          label={budgetAlert.enabled ? 'Alerts are on' : 'Alerts are off'}
+          tone="ghost"
+          onPress={() => setBudgetAlert({ ...budgetAlert, enabled: !budgetAlert.enabled })}
+        />
+        <ModalButton
+          label="Save threshold"
+          onPress={() => {
+            const value = Number(thresholdDraft);
+            if (!Number.isFinite(value) || value < 1 || value > 100) {
+              Alert.alert('Threshold', 'Enter a percent from 1 to 100.');
+              return;
+            }
+            setBudgetAlert({ ...budgetAlert, thresholdPercent: value });
+            setAlertOpen(false);
+          }}
+        />
+      </FormModal>
+      <FormModal visible={budgetOpen !== null} title="Category budget" onClose={() => setBudgetOpen(null)}>
+        <ModalField label="Monthly budget" value={budgetDraft} onChangeText={setBudgetDraft} keyboardType="decimal-pad" />
+        <ModalButton
+          label="Update budget"
+          onPress={() => {
+            const value = Number(budgetDraft);
+            if (!budgetOpen || !Number.isFinite(value) || value < 0) {
+              Alert.alert('Budget', 'Enter a budget of zero or more.');
+              return;
+            }
+            updateCategoryBudget(budgetOpen, value);
+            setBudgetOpen(null);
+          }}
+        />
+      </FormModal>
     </>
   );
 }

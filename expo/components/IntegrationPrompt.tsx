@@ -3,17 +3,28 @@ import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Shield, Lock, ChevronRight, CheckCircle, X } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import colors from '@/constants/colors';
+import { useRouter } from 'expo-router';
 import { useApp } from '@/contexts/AppContext';
 
 export default function IntegrationPrompt() {
+  const router = useRouter();
   const { 
-    hasConnectedBank, 
+    hasConnectedBank,
+    hasConnectedExperian,
     bankConnectionDismissed, 
-    connectBank, 
     dismissBankConnection 
   } = useApp();
 
-  if (hasConnectedBank) {
+  const openAccounts = () => {
+    router.push('/settings/accounts' as never);
+  };
+
+  const linkedLabel = [
+    hasConnectedBank ? 'Bank' : null,
+    hasConnectedExperian ? 'Credit bureau' : null,
+  ].filter(Boolean).join(' and ');
+
+  if (hasConnectedBank || hasConnectedExperian) {
     return (
       <View style={styles.connectedCard}>
         <View style={styles.connectedHeader}>
@@ -23,7 +34,7 @@ export default function IntegrationPrompt() {
           <Text style={styles.connectedTitle}>Accounts Connected</Text>
         </View>
         <Text style={styles.connectedSubtext}>
-          Experian and Chase Bank linked · Last updated just now
+          {linkedLabel} linked on this device
         </Text>
       </View>
     );
@@ -31,7 +42,7 @@ export default function IntegrationPrompt() {
 
   if (bankConnectionDismissed) {
     return (
-      <TouchableOpacity style={styles.reminderCard} onPress={connectBank} activeOpacity={0.7}>
+      <TouchableOpacity style={styles.reminderCard} onPress={openAccounts} activeOpacity={0.7}>
         <View style={styles.reminderContent}>
           <View style={styles.reminderIcon}>
             <Shield color={colors.primary} size={18} strokeWidth={2.5} />
@@ -80,7 +91,7 @@ export default function IntegrationPrompt() {
         <View style={styles.actions}>
           <TouchableOpacity 
             style={styles.connectButton} 
-            onPress={connectBank}
+            onPress={openAccounts}
             activeOpacity={0.8}
           >
             <Text style={styles.connectButtonText}>Connect Now</Text>

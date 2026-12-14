@@ -1,58 +1,29 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Alert, Share, TextInput } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowLeft, FolderLock, Plus, FileText, File, Shield, Calendar, Download, Eye, Trash2, Upload, Search, Settings } from 'lucide-react-native';
+import { ArrowLeft, FolderLock, FileText, File, Shield, Calendar, Download, Eye, Trash2, Upload, Search, Settings } from 'lucide-react-native';
 import ScreenMenu from '@/components/ScreenMenu';
 import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { Document } from '@/types';
-
-const sampleDocuments: Document[] = [
-  {
-    id: '1',
-    name: 'Drivers License',
-    type: 'id',
-    fileUrl: 'https://example.com/license.pdf',
-    uploadDate: new Date().toISOString(),
-    expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-    size: 2.5,
-    encrypted: true,
-  },
-  {
-    id: '2',
-    name: 'Pay Stub - January 2025',
-    type: 'income',
-    fileUrl: 'https://example.com/paystub.pdf',
-    uploadDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-    size: 1.2,
-    encrypted: true,
-  },
-  {
-    id: '3',
-    name: 'Tax Return 2024',
-    type: 'tax',
-    fileUrl: 'https://example.com/tax.pdf',
-    uploadDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-    size: 5.8,
-    encrypted: true,
-  },
-  {
-    id: '4',
-    name: 'Auto Loan Agreement',
-    type: 'loan',
-    fileUrl: 'https://example.com/loan.pdf',
-    uploadDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
-    size: 3.4,
-    encrypted: true,
-  },
-];
+import { useProduct } from '@/contexts/ProductContext';
+import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
+import * as ImagePicker from 'expo-image-picker';
 
 export default function DocumentVaultScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [documents] = useState(sampleDocuments);
+  const { documents, addDocument, removeDocument, vault, updateVault } = useProduct();
   const [selectedType, setSelectedType] = useState<'all' | Document['type']>('all');
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [securityOpen, setSecurityOpen] = useState(false);
+  const [viewing, setViewing] = useState<Document | null>(null);
+  const [docName, setDocName] = useState('');
+  const [docType, setDocType] = useState<Document['type']>('other');
+  const [pickedUri, setPickedUri] = useState('');
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -72,9 +43,46 @@ export default function DocumentVaultScreen() {
     { value: 'other', label: 'Other' },
   ];
 
-  const filteredDocuments = selectedType === 'all' 
-    ? documents 
-    : documents.filter(doc => doc.type === selectedType);
+  const filteredDocuments = documents.filter((doc) => {
+    const matchesType = selectedType === 'all' || doc.type === selectedType;
+    const matchesQuery = doc.name.toLowerCase().includes(query.trim().toLowerCase());
+    return matchesType && matchesQuery;
+  });
+
+  const pickFile = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Photos', 'Allow photo library access to attach a file, or save a record without one.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.7,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setPickedUri(result.assets[0].uri);
+      if (!docName.trim() && result.assets[0].fileName) {
+        setDocName(result.assets[0].fileName);
+      }
+    }
+  };
+
+  const saveDocument = () => {
+    if (!docName.trim()) {
+      Alert.alert('Document', 'Give the file a name.');
+      return;
+    }
+    addDocument({
+      name: docName.trim(),
+      type: docType,
+      fileUrl: pickedUri,
+      size: pickedUri ? 1.1 : 0.1,
+    });
+    setDocName('');
+    setPickedUri('');
+    setDocType('other');
+    setUploadOpen(false);
+  };
 
   const totalStorage = documents.reduce((sum, doc) => sum + doc.size, 0);
 
@@ -119,19 +127,19 @@ export default function DocumentVaultScreen() {
               {
                 icon: Upload,
                 label: 'Upload Document',
-                onPress: () => Alert.alert('Upload', 'Select a document to upload securely'),
+                onPress: () => setUploadOpen(true),
                 color: colors.primary,
               },
               {
                 icon: Search,
                 label: 'Search Documents',
-                onPress: () => Alert.alert('Search', 'Search through your documents'),
+                onPress: () => setSearching((value) => !value),
                 color: colors.info,
               },
               {
                 icon: Shield,
                 label: 'Security Settings',
-                onPress: () => Alert.alert('Security', 'Manage encryption and access settings'),
+                onPress: () => setSecurityOpen(true),
                 color: colors.success,
               },
               {
@@ -143,6 +151,26 @@ export default function DocumentVaultScreen() {
             ]}
           />
         </View>
+
+        {searching ? (
+          <View style={{ paddingHorizontal: 20, marginBottom: 8 }}>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search documents"
+              placeholderTextColor={colors.textTertiary}
+              style={{
+                backgroundColor: colors.surface,
+                borderRadius: 14,
+                borderWidth: 1,
+                borderColor: colors.border,
+                color: colors.text,
+                paddingHorizontal: 14,
+                paddingVertical: 12,
+              }}
+            />
+          </View>
+        ) : null}
 
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -256,15 +284,37 @@ export default function DocumentVaultScreen() {
                   )}
 
                   <View style={styles.documentActions}>
-                    <TouchableOpacity style={styles.documentAction} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.documentAction} activeOpacity={0.7} onPress={() => setViewing(document)}>
                       <Eye color={colors.primary} size={18} strokeWidth={2.5} />
-                      <Text style={styles.documentActionText}>View</Text>
+                      <Text style={styles.documentActionText}>{vault.hidePreviews ? 'Details' : 'View'}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.documentAction} activeOpacity={0.7}>
+                    <TouchableOpacity
+                      style={styles.documentAction}
+                      activeOpacity={0.7}
+                      onPress={() => {
+                        Share.share({
+                          message: `${document.name}\nType: ${document.type}\nSaved ${new Date(document.uploadDate).toLocaleDateString()}${document.fileUrl ? `\n${document.fileUrl}` : ''}`,
+                        }).catch(() => Alert.alert('Share', 'Could not open the share sheet.'));
+                      }}
+                    >
                       <Download color={colors.success} size={18} strokeWidth={2.5} />
-                      <Text style={styles.documentActionText}>Download</Text>
+                      <Text style={styles.documentActionText}>Share</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.documentAction} activeOpacity={0.7}>
+                    <TouchableOpacity
+                      style={styles.documentAction}
+                      activeOpacity={0.7}
+                      onPress={() => {
+                        const remove = () => removeDocument(document.id);
+                        if (!vault.requireConfirmDelete) {
+                          remove();
+                          return;
+                        }
+                        Alert.alert('Delete document', `Remove ${document.name} from this device?`, [
+                          { text: 'Cancel', style: 'cancel' },
+                          { text: 'Delete', style: 'destructive', onPress: remove },
+                        ]);
+                      }}
+                    >
                       <Trash2 color={colors.error} size={18} strokeWidth={2.5} />
                       <Text style={styles.documentActionText}>Delete</Text>
                     </TouchableOpacity>
@@ -287,6 +337,36 @@ export default function DocumentVaultScreen() {
           <View style={{ height: 40 }} />
         </ScrollView>
       </View>
+      <FormModal visible={uploadOpen} title="Add document" subtitle="Files stay on this device. A cloud vault needs storage credentials." onClose={() => setUploadOpen(false)}>
+        <ModalField label="Name" value={docName} onChangeText={setDocName} placeholder="Pay stub" />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          {(['id', 'income', 'tax', 'loan', 'other'] as const).map((type) => (
+            <TouchableOpacity key={type} onPress={() => setDocType(type)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: docType === type ? colors.primary : colors.surface }}>
+              <Text style={{ color: docType === type ? colors.black : colors.text, fontWeight: '600' }}>{type}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <ModalButton label={pickedUri ? 'Photo attached' : 'Choose a photo'} tone="ghost" onPress={pickFile} />
+        <ModalButton label="Save in vault" onPress={saveDocument} />
+      </FormModal>
+      <FormModal visible={securityOpen} title="Vault security" subtitle="These options apply on this device." onClose={() => setSecurityOpen(false)}>
+        <ModalButton label={vault.hidePreviews ? 'Previews hidden' : 'Previews visible'} tone="ghost" onPress={() => updateVault({ hidePreviews: !vault.hidePreviews })} />
+        <ModalButton label={vault.requireConfirmDelete ? 'Confirm before delete' : 'Delete immediately'} tone="ghost" onPress={() => updateVault({ requireConfirmDelete: !vault.requireConfirmDelete })} />
+        <ModalButton label="Done" onPress={() => setSecurityOpen(false)} />
+      </FormModal>
+      <FormModal visible={viewing !== null} title={viewing?.name || 'Document'} subtitle={viewing ? `${viewing.type} · ${viewing.size.toFixed(1)} MB` : undefined} onClose={() => setViewing(null)}>
+        {viewing ? (
+          <>
+            <Text style={{ color: colors.textSecondary, lineHeight: 20, marginBottom: 12 }}>
+              Uploaded {new Date(viewing.uploadDate).toLocaleDateString()}
+              {viewing.expiryDate ? `\nExpires ${new Date(viewing.expiryDate).toLocaleDateString()}` : ''}
+              {viewing.encrypted ? '\nMarked encrypted on this device.' : ''}
+              {vault.hidePreviews ? '\nPreview is hidden by vault security.' : viewing.fileUrl ? `\n${viewing.fileUrl}` : '\nNo file attached. This is a record only.'}
+            </Text>
+            <ModalButton label="Close" onPress={() => setViewing(null)} />
+          </>
+        ) : null}
+      </FormModal>
     </>
   );
 }

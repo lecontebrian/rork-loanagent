@@ -38,7 +38,9 @@ interface AppState {
   consumeToken: () => boolean;
   addTokens: (count: number) => void;
   connectBank: () => void;
+  disconnectBank: () => void;
   connectExperian: () => void;
+  disconnectExperian: () => void;
   dismissBankConnection: () => void;
   rateApp: () => void;
   snoozeRating: () => void;
@@ -294,9 +296,19 @@ export const [AppProvider, useApp] = createContextHook((): AppState => {
     saveState({ hasConnectedBank: true });
   }, []);
 
+  const disconnectBank = useCallback(() => {
+    setHasConnectedBank(false);
+    saveState({ hasConnectedBank: false });
+  }, []);
+
   const connectExperian = useCallback(() => {
     setHasConnectedExperian(true);
     saveState({ hasConnectedExperian: true });
+  }, []);
+
+  const disconnectExperian = useCallback(() => {
+    setHasConnectedExperian(false);
+    saveState({ hasConnectedExperian: false });
   }, []);
 
   const dismissBankConnection = useCallback(() => {
@@ -331,6 +343,7 @@ export const [AppProvider, useApp] = createContextHook((): AppState => {
     setTokensRefreshDate(null);
     setIsPremium(false);
     setHasConnectedBank(false);
+    setHasConnectedExperian(false);
     setHasRatedApp(false);
     setLastRatingPromptDate(null);
     setBankConnectionDismissed(false);
@@ -368,7 +381,9 @@ export const [AppProvider, useApp] = createContextHook((): AppState => {
     consumeToken,
     addTokens,
     connectBank,
+    disconnectBank,
     connectExperian,
+    disconnectExperian,
     dismissBankConnection,
     rateApp,
     snoozeRating,
@@ -378,6 +393,6 @@ export const [AppProvider, useApp] = createContextHook((): AppState => {
     subscriptionTier, tokens, tokensRefreshDate,
     isPremium, hasConnectedBank, hasConnectedExperian, hasRatedApp, lastRatingPromptDate, bankConnectionDismissed, notificationsEnabled,
     setUserProfile, setCreditInfo, addApplication, updateApplication, completeOnboarding, applyForLoan, reset,
-    upgradeToPremium, upgradeTier, consumeToken, addTokens, connectBank, connectExperian, dismissBankConnection, rateApp, snoozeRating, toggleNotifications
+    upgradeToPremium, upgradeTier, consumeToken, addTokens, connectBank, disconnectBank, connectExperian, disconnectExperian, dismissBankConnection, rateApp, snoozeRating, toggleNotifications
   ]);
 });

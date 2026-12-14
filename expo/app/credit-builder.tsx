@@ -7,14 +7,17 @@ import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
+import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 
-interface CreditGoal {
+interface CreditGoalView {
   id: string;
   title: string;
   current: number;
   target: number;
   status: 'completed' | 'in-progress' | 'pending';
   impact: string;
+  direction: 'up' | 'down';
 }
 
 interface CreditAction {
@@ -30,42 +33,16 @@ export default function CreditBuilderScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { creditInfo } = useApp();
+  const { goals, addGoal, updateGoal } = useProduct();
   const fadeAnim = useRef(new Animated.Value(0)).current;
-
-  const [goals] = useState<CreditGoal[]>([
-    {
-      id: '1',
-      title: 'Reduce Credit Utilization',
-      current: 45,
-      target: 30,
-      status: 'in-progress',
-      impact: '+20 points',
-    },
-    {
-      id: '2',
-      title: 'Remove Hard Inquiries',
-      current: 3,
-      target: 0,
-      status: 'in-progress',
-      impact: '+15 points',
-    },
-    {
-      id: '3',
-      title: 'Dispute Inaccurate Items',
-      current: 1,
-      target: 0,
-      status: 'pending',
-      impact: '+25 points',
-    },
-    {
-      id: '4',
-      title: 'Build Payment History',
-      current: 88,
-      target: 100,
-      status: 'in-progress',
-      impact: '+30 points',
-    },
-  ]);
+  const [goalOpen, setGoalOpen] = useState(false);
+  const [goalTitle, setGoalTitle] = useState('');
+  const [goalCurrent, setGoalCurrent] = useState('');
+  const [goalTarget, setGoalTarget] = useState('');
+  const [goalImpact, setGoalImpact] = useState('10');
+  const [goalDirection, setGoalDirection] = useState<'up' | 'down'>('up');
+  const [editingGoal, setEditingGoal] = useState<CreditGoalView | null>(null);
+  const [progressDraft, setProgressDraft] = useState('');
 
   const [actions] = useState<CreditAction[]>([
     {
@@ -162,13 +139,13 @@ export default function CreditBuilderScreen() {
               {
                 icon: Plus,
                 label: 'Add Custom Goal',
-                onPress: () => Alert.alert('New Goal', 'Create a custom credit building goal'),
+                onPress: () => setGoalOpen(true),
                 color: colors.primary,
               },
               {
                 icon: FileText,
                 label: 'Credit Report',
-                onPress: () => Alert.alert('Credit Report', 'View full credit report'),
+                onPress: () => router.push('/credit-report' as never),
                 color: colors.info,
               },
               {
@@ -230,7 +207,7 @@ export default function CreditBuilderScreen() {
           <View style={styles.statsRow}>
             <View style={styles.statCard}>
               <Star color={colors.warning} size={20} strokeWidth={2.5} />
-              <Text style={styles.statValue}>+50</Text>
+              <Text style={styles.statValue}>+{goals.reduce((sum, goal) => sum + (parseInt(goal.impact.replace(/[^0-9]/g, ''), 10) || 0), 0)}</Text>
               <Text style={styles.statLabel}>Potential Gain</Text>
             </View>
             <View style={styles.statCard}>
@@ -240,7 +217,7 @@ export default function CreditBuilderScreen() {
             </View>
             <View style={styles.statCard}>
               <Target color={colors.success} size={20} strokeWidth={2.5} />
-              <Text style={styles.statValue}>4</Text>
+              <Text style={styles.statValue}>{goals.filter((goal) => goal.status !== 'completed').length}</Text>
               <Text style={styles.statLabel}>Active Goals</Text>
             </View>
           </View>
@@ -248,17 +225,23 @@ export default function CreditBuilderScreen() {
           <View style={styles.goalsSection}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Credit Goals</Text>
-              <TouchableOpacity activeOpacity={0.7}>
-                <Text style={styles.viewAllText}>See All</Text>
+              <TouchableOpacity activeOpacity={0.7} onPress={() => router.push('/credit-report' as never)}>
+                <Text style={styles.viewAllText}>Report</Text>
               </TouchableOpacity>
             </View>
             {goals.map((goal) => {
-              const goalProgress = (goal.current / goal.target) * 100;
+              const goalProgress = goal.direction === 'down'
+                ? (goal.current <= goal.target ? 100 : goal.current === 0 ? 0 : Math.min(100, (goal.target / goal.current) * 100))
+                : (goal.target <= 0 ? 0 : Math.min(100, (goal.current / goal.target) * 100));
               return (
                 <TouchableOpacity
                   key={goal.id}
                   style={styles.goalCard}
                   activeOpacity={0.85}
+                  onPress={() => {
+                    setEditingGoal(goal);
+                    setProgressDraft(String(goal.current));
+                  }}
                 >
                   <View style={styles.goalHeader}>
                     <View style={styles.goalInfo}>
@@ -350,6 +333,56 @@ export default function CreditBuilderScreen() {
           <View style={{ height: 40 }} />
         </ScrollView>
       </View>
+      <FormModal visible={goalOpen} title="New credit goal" subtitle="Track a number you want to raise or lower." onClose={() => setGoalOpen(false)}>
+        <ModalField label="Title" value={goalTitle} onChangeText={setGoalTitle} placeholder="Pay cards under 30%" />
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          {(['up', 'down'] as const).map((direction) => (
+            <TouchableOpacity key={direction} onPress={() => setGoalDirection(direction)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: goalDirection === direction ? colors.primary : colors.surface }}>
+              <Text style={{ color: goalDirection === direction ? colors.black : colors.text, fontWeight: '700' }}>{direction === 'up' ? 'Increase' : 'Decrease'}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <ModalField label="Current" value={goalCurrent} onChangeText={setGoalCurrent} keyboardType="decimal-pad" />
+        <ModalField label="Target" value={goalTarget} onChangeText={setGoalTarget} keyboardType="decimal-pad" />
+        <ModalField label="Estimated point impact" value={goalImpact} onChangeText={setGoalImpact} keyboardType="number-pad" />
+        <ModalButton
+          label="Save goal"
+          onPress={() => {
+            const current = Number(goalCurrent);
+            const target = Number(goalTarget);
+            if (!goalTitle.trim() || !Number.isFinite(current) || !Number.isFinite(target)) {
+              Alert.alert('Goal', 'Enter a title, current value, and target.');
+              return;
+            }
+            addGoal({
+              title: goalTitle.trim(),
+              current,
+              target,
+              impact: `+${goalImpact || '0'} points`,
+              direction: goalDirection,
+            });
+            setGoalTitle('');
+            setGoalCurrent('');
+            setGoalTarget('');
+            setGoalOpen(false);
+          }}
+        />
+      </FormModal>
+      <FormModal visible={editingGoal !== null} title={editingGoal?.title || 'Goal'} subtitle="Update the current number." onClose={() => setEditingGoal(null)}>
+        <ModalField label="Current value" value={progressDraft} onChangeText={setProgressDraft} keyboardType="decimal-pad" />
+        <ModalButton
+          label="Update progress"
+          onPress={() => {
+            const value = Number(progressDraft);
+            if (!editingGoal || !Number.isFinite(value)) {
+              Alert.alert('Progress', 'Enter a number.');
+              return;
+            }
+            updateGoal(editingGoal.id, value);
+            setEditingGoal(null);
+          }}
+        />
+      </FormModal>
     </>
   );
 }

@@ -3,27 +3,33 @@ import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, Building2, Plus, AlertCircle } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
+import { services } from '@/lib/config';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ConnectedAccountsScreen() {
   const router = useRouter();
-  const { hasConnectedBank, connectBank } = useApp();
+  const { hasConnectedBank, connectBank, disconnectBank, hasConnectedExperian } = useApp();
+  const { paymentMethods, bureaus } = useProduct();
+  const linkedBureaus = bureaus.filter((bureau) => bureau.connected);
   const insets = useSafeAreaInsets();
 
   const handleConnectBank = () => {
     Alert.alert(
       'Connect Bank Account',
-      'Connect your bank account securely using Plaid',
+      services.plaid
+        ? 'A Plaid client id is set, but Link still needs a backend that creates a link token. This will save a demo checking account on this device so the rest of the app can use a connected-bank state.'
+        : 'Plaid is not configured (EXPO_PUBLIC_PLAID_CLIENT_ID). Loan Agent will save a demo checking account on this device. It does not see your real bank login.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Connect', 
+        {
+          text: 'Link on device',
           onPress: () => {
             connectBank();
-            Alert.alert('Success', 'Bank account connected successfully!');
-          }
-        }
+            Alert.alert('Bank linked', 'Demo checking ••••4821 is saved on this device.');
+          },
+        },
       ]
     );
   };
@@ -31,20 +37,20 @@ export default function ConnectedAccountsScreen() {
   const handleDisconnectBank = () => {
     Alert.alert(
       'Disconnect Bank Account',
-      'Are you sure you want to disconnect your bank account?',
+      'Remove the linked checking account from this device?',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Disconnect', style: 'destructive', onPress: () => console.log('Disconnected') }
+        { text: 'Disconnect', style: 'destructive', onPress: () => disconnectBank() },
       ]
     );
   };
 
   const handleConnectCreditBureau = () => {
-    Alert.alert('Connect Credit Bureau', 'Feature coming soon - Link your credit bureau accounts to track your credit score');
+    router.push('/settings/credit-bureau' as never);
   };
 
   const handleConnectPaymentMethod = () => {
-    Alert.alert('Add Payment Method', 'Feature coming soon - Add a credit or debit card for payments');
+    router.push('/settings/payment-method' as never);
   };
 
   return (
@@ -73,8 +79,8 @@ export default function ConnectedAccountsScreen() {
                 <View style={styles.settingsGroup}>
                   <ConnectedAccountItem
                     icon={<Building2 color={colors.success} size={20} strokeWidth={2} />}
-                    title="Chase Bank"
-                    subtitle="****1234 - Connected"
+                    title="Demo checking"
+                    subtitle={services.plaid ? '••••4821 · Plaid id set, Link token still required' : '••••4821 · On-device link'}
                     status="connected"
                     onPress={handleDisconnectBank}
                   />
@@ -98,36 +104,68 @@ export default function ConnectedAccountsScreen() {
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>CREDIT MONITORING</Text>
-              <TouchableOpacity
-                style={styles.addAccountButton}
-                onPress={handleConnectCreditBureau}
-                activeOpacity={0.7}
-              >
-                <View style={styles.addIconContainer}>
-                  <Plus color={colors.primary} size={24} strokeWidth={2} />
+              {linkedBureaus.length > 0 ? (
+                <View style={styles.settingsGroup}>
+                  {linkedBureaus.map((bureau) => (
+                    <ConnectedAccountItem
+                      key={bureau.id}
+                      icon={<Building2 color={colors.success} size={20} strokeWidth={2} />}
+                      title={bureau.name}
+                      subtitle={hasConnectedExperian ? `Score ${bureau.score ?? 'on file'} · Linked` : 'Linked on this device'}
+                      status="connected"
+                      onPress={handleConnectCreditBureau}
+                      actionLabel="Manage"
+                    />
+                  ))}
                 </View>
-                <View style={styles.addTextContainer}>
-                  <Text style={styles.addTitle}>Connect Credit Bureau</Text>
-                  <Text style={styles.addSubtitle}>Link Experian, Equifax, or TransUnion</Text>
-                </View>
-              </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.addAccountButton}
+                  onPress={handleConnectCreditBureau}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.addIconContainer}>
+                    <Plus color={colors.primary} size={24} strokeWidth={2} />
+                  </View>
+                  <View style={styles.addTextContainer}>
+                    <Text style={styles.addTitle}>Connect Credit Bureau</Text>
+                    <Text style={styles.addSubtitle}>Link Experian, Equifax, or TransUnion</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
             </View>
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>PAYMENT METHODS</Text>
-              <TouchableOpacity
-                style={styles.addAccountButton}
-                onPress={handleConnectPaymentMethod}
-                activeOpacity={0.7}
-              >
-                <View style={styles.addIconContainer}>
-                  <Plus color={colors.primary} size={24} strokeWidth={2} />
+              {paymentMethods.length > 0 ? (
+                <View style={styles.settingsGroup}>
+                  {paymentMethods.map((method) => (
+                    <ConnectedAccountItem
+                      key={method.id}
+                      icon={<Building2 color={colors.success} size={20} strokeWidth={2} />}
+                      title={`${method.brand} ••••${method.last4}`}
+                      subtitle={`${method.holder} · ${services.stripe ? 'Stripe key set' : 'Not charged'}`}
+                      status="connected"
+                      onPress={handleConnectPaymentMethod}
+                      actionLabel="Manage"
+                    />
+                  ))}
                 </View>
-                <View style={styles.addTextContainer}>
-                  <Text style={styles.addTitle}>Add Payment Method</Text>
-                  <Text style={styles.addSubtitle}>Credit or debit card for payments</Text>
-                </View>
-              </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.addAccountButton}
+                  onPress={handleConnectPaymentMethod}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.addIconContainer}>
+                    <Plus color={colors.primary} size={24} strokeWidth={2} />
+                  </View>
+                  <View style={styles.addTextContainer}>
+                    <Text style={styles.addTitle}>Add Payment Method</Text>
+                    <Text style={styles.addSubtitle}>Credit or debit card for payments</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
             </View>
 
             <View style={styles.infoBox}>
@@ -151,12 +189,14 @@ function ConnectedAccountItem({
   subtitle,
   status,
   onPress,
+  actionLabel = 'Disconnect',
 }: {
   icon: React.ReactNode;
   title: string;
   subtitle: string;
   status: 'connected' | 'disconnected';
   onPress: () => void;
+  actionLabel?: string;
 }) {
   return (
     <View style={styles.connectedItem}>
@@ -172,7 +212,7 @@ function ConnectedAccountItem({
         onPress={onPress}
         activeOpacity={0.7}
       >
-        <Text style={styles.disconnectText}>Disconnect</Text>
+        <Text style={styles.disconnectText}>{actionLabel}</Text>
       </TouchableOpacity>
     </View>
   );

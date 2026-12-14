@@ -624,7 +624,7 @@ function ComparisonTable({ flags }: { flags: RuleFlag[] }) {
             <Text style={[styles.tableCell, { flex: 1 }]}>
               {isPct ? formatPercent(flag.threshold, 0) : formatCurrency(flag.threshold)}
             </Text>
-            <View style={[styles.tableCell, { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <StatusIcon color={statusColor} size={14} strokeWidth={2.5} />
               <Text style={[styles.tableStatus, { color: statusColor }]}>
                 {flag.severity === 'CriticalFail'

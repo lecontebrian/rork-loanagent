@@ -4,6 +4,7 @@ import { ArrowLeft, User, Bell, Lock, HelpCircle, LogOut, Trash2, ChevronRight, 
 import colors from '@/constants/colors';
 import { ICON_SIZES, ICON_STROKE, PremiumIcon } from '@/components/PremiumIcon';
 import { useApp } from '@/contexts/AppContext';
+import { useProduct } from '@/contexts/ProductContext';
 import React from "react";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 export default function SettingsScreen() {
   const router = useRouter();
   const { userProfile, reset } = useApp();
+  const { resetProduct } = useProduct();
   const insets = useSafeAreaInsets();
 
   const handleLogout = () => {
@@ -24,6 +26,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: () => {
             reset();
+            resetProduct();
             router.replace('/' as any);
           },
         },
@@ -42,6 +45,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: () => {
             reset();
+            resetProduct();
             router.replace('/' as any);
           },
         },

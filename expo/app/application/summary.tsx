@@ -1,12 +1,23 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Alert, Share as ShareSheet } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import React, { useState, useRef, useEffect } from 'react';
 import { Check, Download, Share, Bot } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useApp } from '@/contexts/AppContext';
+import { Lender, LoanType } from '@/types';
 
-
+function safeExport(formData: Record<string, unknown> | null) {
+  if (!formData) return {};
+  const copy = JSON.parse(JSON.stringify(formData)) as Record<string, unknown>;
+  delete copy.signatureDataUrl;
+  const financial = copy.financialInfo;
+  if (financial && typeof financial === 'object') {
+    delete (financial as Record<string, unknown>).socialSecurityNumber;
+  }
+  return copy;
+}
 
 export default function ApplicationSummaryScreen() {
   const router = useRouter();
@@ -24,7 +35,7 @@ export default function ApplicationSummaryScreen() {
     return null;
   }, [params.data]);
   const insets = useSafeAreaInsets();
-  // const { addApplication } = useApp();
+  const { addApplication } = useApp();
   
   const [submitting, setSubmitting] = useState(false);
   
@@ -50,21 +61,67 @@ export default function ApplicationSummaryScreen() {
   const handleSubmit = async () => {
     setSubmitting(true);
     
+    const lenderName = formData?.lenderName || 'Lender';
+    const amount = Number(formData?.amount || 15000);
+    const rate = Number(formData?.rate || 8.99);
+    const term = Number(formData?.term || 36);
+    const monthlyRate = rate / 100 / 12;
+    const monthlyPayment = term > 0 && monthlyRate > 0
+      ? Math.round(amount * monthlyRate * Math.pow(1 + monthlyRate, term) / (Math.pow(1 + monthlyRate, term) - 1))
+      : 0;
+    const lender: Lender = {
+      id: `lender-${String(lenderName).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      name: String(lenderName),
+      logo: '',
+      rating: 0,
+      reviewCount: 0,
+      trustScore: 0,
+    };
+    const loanType = (['auto', 'home', 'personal', 'business', 'education', 'debt'].includes(formData?.loanType)
+      ? formData.loanType
+      : 'personal') as LoanType;
+    addApplication({
+      id: `app-${Date.now()}`,
+      loanType,
+      lender,
+      amount,
+      status: 'submitted',
+      submittedDate: new Date().toISOString(),
+      updatedDate: new Date().toISOString(),
+      interestRate: rate,
+      termMonths: term,
+      monthlyPayment,
+      statusHistory: [{
+        status: 'submitted',
+        date: new Date().toISOString(),
+        note: 'Application saved on this device',
+      }],
+    });
+
     setTimeout(() => {
-      console.log('Application submitted:', formData);
       setSubmitting(false);
-      const lenderName = formData?.lenderName || 'Lender';
-      const amount = formData?.amount || formData?.employmentInfo?.currentAnnualIncome || 15000;
-      router.replace(`/application/pending-review?lenderName=${encodeURIComponent(lenderName)}&amount=${amount}` as any);
-    }, 2000);
+      router.replace(`/application/pending-review?lenderName=${encodeURIComponent(String(lenderName))}&amount=${amount}` as any);
+    }, 600);
   };
 
-  const handleExport = () => {
-    Alert.alert('Export', 'Application data would be exported here in a real implementation.');
+  const handleExport = async () => {
+    try {
+      await ShareSheet.share({ message: JSON.stringify(safeExport(formData), null, 2) });
+    } catch {
+      Alert.alert('Export', 'Could not open the share sheet.');
+    }
   };
 
-  const handleShare = () => {
-    Alert.alert('Share', 'Application would be shared here in a real implementation.');
+  const handleShare = async () => {
+    const lenderName = formData?.lenderName || 'a lender';
+    const amount = formData?.amount || '';
+    try {
+      await ShareSheet.share({
+        message: `Loan Agent application ready for ${lenderName}${amount ? ` · $${Number(amount).toLocaleString()}` : ''}. Personal identifiers are not included.`,
+      });
+    } catch {
+      Alert.alert('Share', 'Could not open the share sheet.');
+    }
   };
 
   return (
