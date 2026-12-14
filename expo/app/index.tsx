@@ -58,57 +58,26 @@ export default function IndexScreen() {
           },
         ]}
       >
+        <View style={styles.pulseOuter} />
+        <View style={styles.pulseMid} />
+        <View style={styles.pulseInner} />
         <View style={styles.logoWrapper}>
-          <BrandEmblem size={100} />
+          <BrandEmblem size={72} />
         </View>
       </Animated.View>
 
       <Animated.View style={[styles.textContainer, { opacity: fadeAnim }]}>
         <Text style={styles.appName}>Loan Agent</Text>
-        <Text style={styles.tagline}>Your Intelligent Guide</Text>
+        <Text style={styles.tagline}>Compare loans. Understand your credit.</Text>
       </Animated.View>
 
-      <Animated.View style={[styles.dotsContainer, { opacity: fadeAnim }]}>
-        <LoadingDot delay={0} />
-        <LoadingDot delay={200} />
-        <LoadingDot delay={400} />
+      <Animated.View style={[styles.loader, { opacity: fadeAnim }]}>
+        <View style={styles.loaderTrack}>
+          <View style={styles.loaderFill} />
+        </View>
+        <Text style={styles.loaderFine}>Illustrative demo · sample data only</Text>
       </Animated.View>
     </View>
-  );
-}
-
-function LoadingDot({ delay }: { delay: number }) {
-  const scaleAnim = useRef(new Animated.Value(0.5)).current;
-
-  useEffect(() => {
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scaleAnim, {
-          toValue: 1,
-          duration: 600,
-          delay,
-          useNativeDriver: true,
-        }),
-        Animated.timing(scaleAnim, {
-          toValue: 0.5,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    animation.start();
-    return () => animation.stop();
-  }, [scaleAnim, delay]);
-
-  return (
-    <Animated.View
-      style={[
-        styles.dot,
-        {
-          transform: [{ scale: scaleAnim }],
-        },
-      ]}
-    />
   );
 }
 
@@ -120,21 +89,42 @@ const styles = StyleSheet.create({
     backgroundColor: colors.black,
   },
   iconContainer: {
-    marginBottom: 48,
+    width: 220,
+    height: 220,
+    marginBottom: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
   logoWrapper: {
-    width: 140,
-    height: 140,
-    borderRadius: 30,
+    width: 96,
+    height: 96,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.6,
-    shadowRadius: 30,
-    elevation: 20,
+  },
+  pulseOuter: {
+    position: 'absolute',
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    borderWidth: 1.5,
+    borderColor: 'rgba(43,224,122,0.28)',
+  },
+  pulseMid: {
+    position: 'absolute',
+    width: 168,
+    height: 168,
+    borderRadius: 84,
+    borderWidth: 1.5,
+    borderColor: 'rgba(43,224,122,0.4)',
+  },
+  pulseInner: {
+    position: 'absolute',
+    width: 124,
+    height: 124,
+    borderRadius: 62,
+    borderWidth: 1.5,
+    borderColor: 'rgba(43,224,122,0.55)',
   },
   logo: {
     width: 100,
@@ -158,6 +148,31 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     letterSpacing: -0.4,
     ...(Platform.OS === 'ios' && { fontFamily: 'System' }),
+  },
+  loader: {
+    position: 'absolute',
+    left: 60,
+    right: 60,
+    bottom: 70,
+    alignItems: 'center',
+  },
+  loaderTrack: {
+    width: '100%',
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: '#24272B',
+    overflow: 'hidden',
+  },
+  loaderFill: {
+    width: '62%',
+    height: '100%',
+    backgroundColor: colors.primary,
+  },
+  loaderFine: {
+    marginTop: 12,
+    color: colors.textTertiary,
+    fontSize: 11,
+    textAlign: 'center',
   },
   dotsContainer: {
     flexDirection: 'row',
