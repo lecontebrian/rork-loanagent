@@ -34,7 +34,7 @@ const ONBOARDING_SCREENS = [
     subtitle: "Your all-in-one AI-powered loan platform",
     description: "Access loans, refinancing, and credit management—all in one secure place.",
     icon: "✨",
-    gradient: ["#000000", "#16181C"],
+    gradient: ["#000000", "#000000"],
   },
   {
     id: "unified",
@@ -183,19 +183,16 @@ export default function WelcomeScreen() {
               },
             ]}
           >
-            {index === 0 && (
-              <View pointerEvents="none" style={styles.motionBackdrop}>
-                <OnboardingMotion active={currentIndex === 0} />
-              </View>
-            )}
-            <View style={styles.slideContent}>
+            <View style={[styles.slideContent, index === 0 && styles.welcomeSlideContent]}>
               {index === 0 ? (
-                <View style={styles.welcomeLogoContainer}>
+                <View style={styles.welcomeBrand}>
                   <Image
-                    source={{ uri: 'https://r2-pub.rork.com/generated-images/4a376767-2249-4ad3-b355-e8b852b56f24.png' }}
-                    style={styles.logoImage}
+                    source={require('@/assets/images/loanagent-logo.png')}
+                    style={styles.brandLogo}
                     resizeMode="contain"
+                    accessibilityLabel="LoanAgent"
                   />
+                  <OnboardingMotion active={currentIndex === 0} />
                 </View>
               ) : (
                 <View style={styles.iconContainer}>
@@ -347,14 +344,6 @@ const styles = StyleSheet.create({
     width: width,
     flex: 1,
   },
-  motionBackdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 0,
-  },
   slideContent: {
     flex: 1,
     paddingHorizontal: 32,
@@ -362,23 +351,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 1,
   },
-  welcomeLogoContainer: {
-    marginBottom: 32,
-    width: 130,
-    height: 130,
-    borderRadius: 28,
+  welcomeSlideContent: {
+    paddingTop: 16,
+  },
+  welcomeBrand: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.8,
-    shadowRadius: 28,
-    elevation: 16,
+    width: '100%',
+    marginBottom: 8,
+    gap: 14,
   },
-  logoImage: {
-    width: 100,
-    height: 100,
+  brandLogo: {
+    width: 158,
+    height: 40,
+    backgroundColor: 'transparent',
   },
   iconContainer: {
     width: 100,
