@@ -12,9 +12,9 @@ import { onboardingMotionFallback, onboardingMotionVideo } from './onboardingMot
 
 const poster = require('../assets/onboarding/onboarding-poster.jpg') as number;
 
-const FRAME_WIDTH = 150;
+const FRAME_WIDTH = 180;
 const FRAME_HEIGHT = Math.round(FRAME_WIDTH * (540 / 620));
-const EDGE_FADE = 28;
+const EDGE_FADE = 32;
 
 type Props = {
   active: boolean;

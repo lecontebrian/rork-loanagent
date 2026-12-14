@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Animated,
   ScrollView,
-  Image,
   Dimensions,
 } from "react-native";
 import { router } from "expo-router";
@@ -186,12 +185,6 @@ export default function WelcomeScreen() {
             <View style={[styles.slideContent, index === 0 && styles.welcomeSlideContent]}>
               {index === 0 ? (
                 <View style={styles.welcomeBrand}>
-                  <Image
-                    source={require('@/assets/images/loanagent-logo.png')}
-                    style={styles.brandLogo}
-                    resizeMode="contain"
-                    accessibilityLabel="LoanAgent"
-                  />
                   <OnboardingMotion active={currentIndex === 0} />
                 </View>
               ) : (
@@ -355,17 +348,10 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   welcomeBrand: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
-    marginBottom: 8,
-    gap: 14,
-  },
-  brandLogo: {
-    width: 158,
-    height: 40,
-    backgroundColor: 'transparent',
+    marginBottom: 12,
   },
   iconContainer: {
     width: 100,
