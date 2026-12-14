@@ -13,16 +13,9 @@ export default function AppPreferencesScreen() {
   const { theme, language, currency, textSize, soundEffects, haptics } = preferences;
 
   const handleThemeChange = () => {
-    Alert.alert(
-      'Theme',
-      'Choose your preferred theme',
-      [
-        { text: 'Light', onPress: () => updatePreferences({ theme: 'light' }) },
-        { text: 'Dark', onPress: () => updatePreferences({ theme: 'dark' }) },
-        { text: 'System', onPress: () => updatePreferences({ theme: 'system' }) },
-        { text: 'Cancel', style: 'cancel' }
-      ]
-    );
+    const order = ['system', 'light', 'dark'] as const;
+    const next = order[(order.indexOf(theme) + 1) % order.length];
+    updatePreferences({ theme: next });
   };
 
   const handleLanguageChange = () => {
@@ -52,16 +45,9 @@ export default function AppPreferencesScreen() {
   };
 
   const handleTextSizeChange = () => {
-    Alert.alert(
-      'Text Size',
-      'Choose your preferred text size',
-      [
-        { text: 'Small', onPress: () => updatePreferences({ textSize: 'small' }) },
-        { text: 'Medium', onPress: () => updatePreferences({ textSize: 'medium' }) },
-        { text: 'Large', onPress: () => updatePreferences({ textSize: 'large' }) },
-        { text: 'Cancel', style: 'cancel' }
-      ]
-    );
+    const order = ['small', 'medium', 'large'] as const;
+    const next = order[(order.indexOf(textSize) + 1) % order.length];
+    updatePreferences({ textSize: next });
   };
 
   const getThemeLabel = () => {

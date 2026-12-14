@@ -4,7 +4,8 @@ import { ArrowLeft, CheckCircle } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { BureauLink, useProduct } from '@/contexts/ProductContext';
-import { services } from '@/lib/config';
+import { getBureauAdapter } from '@/lib/credit/bureau';
+import { recordConsent } from '@/lib/consentLog';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,23 +32,24 @@ export default function CreditBureauScreen() {
       return;
     }
 
-    const score = creditInfo?.score ?? (bureau.id === 'experian' ? 720 : bureau.id === 'equifax' ? 714 : 726);
-    Alert.alert(
-      `Link ${bureau.name}`,
-      services.experian
-        ? 'A bureau partner id is set, but this build still stores the score already on your profile. A live pull needs the bureau SDK and user consent on their site.'
-        : `${bureau.name} is not connected to a live pull. Loan Agent will store a score from your profile (${score}) on this device. Add EXPO_PUBLIC_EXPERIAN_PARTNER_ID for a partner integration.`,
-      [
+    void recordConsent('credit-pull', 'Prequalification soft pull requested inside Loan Agent.').then(async (consent) => {
+      const result = await getBureauAdapter().pull({
+        permissiblePurpose: 'prequalification',
+        consentId: consent.id,
+        firstName: '',
+        lastName: '',
+      });
+      Alert.alert(`Link ${bureau.name}`, result.message, [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Link on device',
+          text: 'Save on this device',
           onPress: () => {
-            setBureau(bureau.id, true, score);
+            setBureau(bureau.id, true, result.score ?? creditInfo?.score);
             connectExperian();
           },
         },
-      ]
-    );
+      ]);
+    });
   };
 
   return (

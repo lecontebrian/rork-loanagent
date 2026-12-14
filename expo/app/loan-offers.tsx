@@ -151,6 +151,13 @@ export default function LoanOffersScreen() {
               >
                 <Text style={styles.description}>Scan a document into the application</Text>
               </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Ask a lending marketplace to contact you"
+                onPress={() => router.push('/referral' as never)}
+              >
+                <Text style={styles.description}>Ask a marketplace to contact you</Text>
+              </TouchableOpacity>
             </View>
             <DemoNotice message={DEMO_COPY.offers} />
 

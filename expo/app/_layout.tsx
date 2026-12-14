@@ -69,6 +69,7 @@ function RootLayoutNav() {
       <Stack.Screen name="affiliate-dashboard" />
       <Stack.Screen name="legal-compliance" />
       <Stack.Screen name="credit-report" />
+      <Stack.Screen name="referral" />
       <Stack.Screen name="learning" />
       <Stack.Screen name="+not-found" />
     </Stack>

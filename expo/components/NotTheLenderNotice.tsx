@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import colors from '@/constants/colors';
+import { recordConsent } from '@/lib/consentLog';
 
 const COPY =
   'Loan Agent helps you compare sample loan numbers. It is not a lender, it does not approve loans, and it does not decide a credit score. A lender makes those decisions after its own review.';
@@ -31,7 +32,10 @@ export default function NotTheLenderNotice({
         accessibilityState={{ disabled: !checked }}
         disabled={!checked}
         style={[styles.button, !checked && styles.buttonOff]}
-        onPress={onAcknowledge}
+        onPress={() => {
+          void recordConsent('not-the-lender', COPY);
+          onAcknowledge();
+        }}
       >
         <Text style={styles.buttonText}>Continue</Text>
       </TouchableOpacity>

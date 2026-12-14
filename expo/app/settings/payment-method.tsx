@@ -6,6 +6,8 @@ import { useProduct } from '@/contexts/ProductContext';
 import { services } from '@/lib/config';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
+import { createPaymentIntent } from '@/lib/banking/liveServices';
+import { recordConsent } from '@/lib/consentLog';
 import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
@@ -77,6 +79,18 @@ export default function PaymentMethodScreen() {
               </TouchableOpacity>
             </View>
           ))}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Check whether card payments can be prepared"
+            style={styles.add}
+            onPress={async () => {
+              await recordConsent('payment', 'Asked Loan Agent to prepare a card payment. This does not charge the card by itself.');
+              const result = await createPaymentIntent(100);
+              Alert.alert('Payments', result.message);
+            }}
+          >
+            <Text style={styles.addText}>Check payment setup</Text>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.add} onPress={() => setOpen(true)}>
             <Text style={styles.addText}>Add card</Text>
           </TouchableOpacity>

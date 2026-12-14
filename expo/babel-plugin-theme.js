@@ -19,6 +19,7 @@ module.exports = function loanAgentThemePlugin(babel) {
     visitor: {
       Program(programPath, state) {
         const filename = (state.filename || programPath.hub.file.opts.filename || '').replace(/\\/g, '/');
+        if (!filename || filename.includes('/node_modules/')) return;
         if (filename.includes('lib/theme/runtime') || filename.endsWith('constants/colors.ts')) return;
 
         let colorsLocal = null;
