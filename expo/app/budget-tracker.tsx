@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 import { useProduct } from '@/contexts/ProductContext';
 import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
+import { SpendingChart } from '@/components/Charts';
 
 export default function BudgetTrackerScreen() {
   const router = useRouter();
@@ -227,6 +228,13 @@ export default function BudgetTrackerScreen() {
 
           {selectedTab === 'overview' ? (
             <View style={styles.categoriesContainer}>
+              <Text style={styles.sectionTitle}>Spending</Text>
+              <SpendingChart
+                points={categories.slice(0, 5).map((category) => ({
+                  label: category.name,
+                  value: category.spent,
+                }))}
+              />
               <Text style={styles.sectionTitle}>Budget Categories</Text>
               {categories.map((category) => {
                 const IconComponent = getIconForCategory(category.icon);

@@ -14,6 +14,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { generateLoanOffers } from '@/mocks/loanData';
 import { LoanOffer } from '@/types';
 import IntegrationPrompt from '@/components/IntegrationPrompt';
+import HomeHero from '@/components/HomeHero';
+import { PayoffChart } from '@/components/Charts';
+import { featureFlags } from '@/lib/features';
+import { payoffPoints } from '@/utils/underwriting';
 import { formatCompactNumber } from '@/utils/formatters';
 import ReviewPrompt from '@/components/ReviewPrompt';
 
@@ -170,6 +174,8 @@ export default function DashboardScreen() {
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Settings"
                 style={styles.settingsButton}
                 onPress={() => router.push('/settings' as any)}
                 activeOpacity={0.7}
@@ -178,6 +184,28 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </View>
           </View>
+
+          <HomeHero
+            score={creditInfo?.score ?? null}
+            scoreLabel={creditScoreData.label}
+            nextPayment={activeLoans[0] ? activeLoans.slice().sort((a, b) => new Date(a.nextPaymentDate).getTime() - new Date(b.nextPaymentDate).getTime())[0].monthlyPayment : null}
+            nextPaymentDate={activeLoans[0] ? activeLoans.slice().sort((a, b) => new Date(a.nextPaymentDate).getTime() - new Date(b.nextPaymentDate).getTime())[0].nextPaymentDate : null}
+            nextLabel="Compare sample offers"
+            onNext={() => router.push('/loan-categories' as never)}
+          />
+
+          {activeLoans[0] ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Sample payoff</Text>
+              <PayoffChart
+                points={payoffPoints(
+                  activeLoans[0].currentBalance,
+                  activeLoans[0].interestRate,
+                  activeLoans[0].paymentsRemaining,
+                )}
+              />
+            </View>
+          ) : null}
 
           <IntegrationPrompt />
 
@@ -547,10 +575,12 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.featuresGrid}>
+              {featureFlags.p2p ? (
               <TouchableOpacity style={styles.featureCard} activeOpacity={0.85} onPress={() => router.push('/p2p-marketplace' as any)}>
                 <PremiumIconContainer icon={Users} tone="secondary" size={ICON_SIZES.card} containerSize={44} radius={15} backgroundColor={colors.secondary + '18'} borderColor={colors.secondary + '28'} style={styles.featureIcon} />
                 <Text style={styles.featureTitle}>P2P Lending</Text>
               </TouchableOpacity>
+              ) : null}
               <TouchableOpacity style={styles.featureCard} activeOpacity={0.85} onPress={() => router.push('/financial-coach' as any)}>
                 <PremiumIconContainer icon={Brain} tone="warning" size={ICON_SIZES.card} containerSize={44} radius={15} backgroundColor={colors.warning + '18'} borderColor={colors.warning + '28'} style={styles.featureIcon} />
                 <Text style={styles.featureTitle}>AI Coach</Text>
@@ -658,7 +688,7 @@ export default function DashboardScreen() {
             </View>
           )}
 
-          {!isAffiliate && (
+          {featureFlags.affiliate && !isAffiliate && (
             <View style={styles.affiliateSection}>
               <LinearGradient
                 colors={['#FF6B5A', '#FFB347']}
@@ -706,7 +736,7 @@ export default function DashboardScreen() {
             </View>
           )}
 
-          {isAffiliate && (
+          {featureFlags.affiliate && isAffiliate && (
             <TouchableOpacity
               style={styles.affiliateDashboardCard}
               activeOpacity={0.85}

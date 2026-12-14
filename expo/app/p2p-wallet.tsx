@@ -8,11 +8,13 @@ import { DEMO_COPY } from '@/lib/serviceMode';
 import React, { useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useP2PWallet } from '@/contexts/P2PWalletContext';
+import FeatureUnavailable from '@/components/FeatureUnavailable';
+import { featureFlags } from '@/lib/features';
 import { formatCurrencyExact } from '@/constants/fees';
 
 const { width } = Dimensions.get('window');
 
-export default function P2PWalletScreen() {
+function P2PWalletScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { balance, totalSent, totalReceived, transactions, myInvestments } = useP2PWallet();
@@ -496,3 +498,10 @@ const styles = StyleSheet.create({
   feesLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 16, marginTop: 16 },
   feesLinkText: { fontSize: 14, fontWeight: '500' as const, color: colors.textSecondary },
 });
+
+export default function P2PWalletGate() {
+  if (!featureFlags.p2p) {
+    return <FeatureUnavailable title="Peer-to-peer lending" envName="EXPO_PUBLIC_FEATURE_P2P" />;
+  }
+  return <P2PWalletScreen />;
+}

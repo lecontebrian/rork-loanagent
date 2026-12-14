@@ -6,6 +6,7 @@ import colors from '@/constants/colors';
 import { ICON_SIZES, ICON_STROKE, PremiumIcon, PremiumIconContainer } from '@/components/PremiumIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRef, useEffect } from 'react';
+import { featureFlags } from '@/lib/features';
 
 export default function FeaturesMenuScreen() {
   const router = useRouter();
@@ -110,6 +111,12 @@ export default function FeaturesMenuScreen() {
     },
   ];
 
+  const visibleFeatures = features.filter((feature) => {
+    if (feature.id === 'p2p') return featureFlags.p2p;
+    if (feature.id === 'disputes') return featureFlags.creditRepair;
+    return true;
+  });
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -140,7 +147,7 @@ export default function FeaturesMenuScreen() {
           contentContainerStyle={styles.scrollContent}
         >
           <Animated.View style={{ opacity: fadeAnim }}>
-            {features.map((feature) => (
+            {visibleFeatures.map((feature) => (
               <TouchableOpacity
                 key={feature.id}
                 style={styles.featureCard}

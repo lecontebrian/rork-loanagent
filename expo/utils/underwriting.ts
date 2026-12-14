@@ -133,3 +133,41 @@ export function calculateAmortization(
     label: 'Amortization Estimate',
   };
 }
+
+/** Remaining balance after `paymentsMade` fully amortizing payments. */
+export function remainingBalance(
+  principal: number,
+  annualRate: number,
+  termMonths: number,
+  paymentsMade: number,
+): number {
+  if (principal <= 0 || termMonths <= 0) return 0;
+  const paid = Math.min(Math.max(Math.floor(paymentsMade), 0), termMonths);
+  if (paid >= termMonths) return 0;
+  if (annualRate <= 0) {
+    return Math.round((principal * (termMonths - paid)) / termMonths * 100) / 100;
+  }
+  const monthlyRate = annualRate / 100 / 12;
+  const growth = Math.pow(1 + monthlyRate, termMonths);
+  const paidGrowth = Math.pow(1 + monthlyRate, paid);
+  const balance = principal * ((growth - paidGrowth) / (growth - 1));
+  return Math.round(Math.max(0, balance) * 100) / 100;
+}
+
+export function payoffPoints(
+  principal: number,
+  annualRate: number,
+  termMonths: number,
+  count = 6,
+): { label: string; value: number }[] {
+  const steps = Math.max(2, count);
+  const points: { label: string; value: number }[] = [];
+  for (let index = 0; index < steps; index += 1) {
+    const month = Math.round((termMonths * index) / (steps - 1));
+    points.push({
+      label: month === 0 ? 'Now' : `${month} mo`,
+      value: remainingBalance(principal, annualRate, termMonths, month),
+    });
+  }
+  return points;
+}

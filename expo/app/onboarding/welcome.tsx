@@ -253,7 +253,13 @@ export default function WelcomeScreen() {
           ))}
         </View>
 
-        <TouchableOpacity style={styles.nextButton} onPress={goToNext} activeOpacity={0.8}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={currentIndex === ONBOARDING_SCREENS.length - 1 ? 'Get started' : 'Next'}
+          style={styles.nextButton}
+          onPress={goToNext}
+          activeOpacity={0.8}
+        >
           <Text style={styles.nextButtonText}>
             {currentIndex === ONBOARDING_SCREENS.length - 1 ? "Get Started" : "Next"}
           </Text>

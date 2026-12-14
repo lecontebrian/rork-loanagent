@@ -15,10 +15,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.rork.loanagent",
+      "bundleIdentifier": "com.placeholder.loanagent",
       "infoPlist": {
-        "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to access your camera",
-        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to access your microphone"
+        "NSCameraUsageDescription": "Loan Agent uses the camera when you scan a document or take the on-device face check.",
+        "NSPhotoLibraryUsageDescription": "Loan Agent uses a photo you choose when you scan a document into an application.",
+        "NSMicrophoneUsageDescription": "Loan Agent uses the microphone only if you record audio during a face check."
       }
     },
     "android": {
@@ -26,7 +27,7 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "app.rork.loanagent",
+      "package": "com.placeholder.loanagent",
       "permissions": [
         "CAMERA",
         "RECORD_AUDIO",
@@ -48,12 +49,21 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera",
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone",
+          "cameraPermission": "Loan Agent uses the camera when you scan a document or take the on-device face check.",
+          "microphonePermission": "Loan Agent uses the microphone only if you record audio during a face check.",
           "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Loan Agent uses a photo you choose when you scan a document into an application."
         }
       ]
     ],
+    "extra": {
+      "bundleIds": "PLACEHOLDER com.placeholder.loanagent — replace before TestFlight or Play"
+    },
     "experiments": {
       "typedRoutes": true
     }

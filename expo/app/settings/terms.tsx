@@ -1,33 +1,14 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { ArrowLeft, FileText, Shield, ExternalLink } from 'lucide-react-native';
+import { ArrowLeft, Shield } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import { privacyPolicy, termsOfUse } from '@/constants/legalCopy';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TermsPoliciesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-
-  const handlePrivacyPolicy = () => {
-    Linking.openURL('https://example.com/privacy');
-  };
-
-  const handleTermsOfService = () => {
-    Linking.openURL('https://example.com/terms');
-  };
-
-  const handleCookiePolicy = () => {
-    Linking.openURL('https://example.com/cookies');
-  };
-
-  const handleDataPolicy = () => {
-    Linking.openURL('https://example.com/data-policy');
-  };
-
-  const handleLicenseAgreement = () => {
-    Linking.openURL('https://example.com/license');
-  };
 
   return (
     <>
@@ -53,98 +34,36 @@ export default function TermsPoliciesScreen() {
               <View style={styles.infoIcon}>
                 <Shield color={colors.primary} size={32} strokeWidth={2} />
               </View>
-              <Text style={styles.infoTitle}>Legal Documents</Text>
+              <Text style={styles.infoTitle}>Privacy and terms</Text>
               <Text style={styles.infoSubtitle}>
-                Read our terms, policies, and agreements to understand how we protect your data and rights.
+                These describe what this build actually does. Loan Agent is not a lender.
               </Text>
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>POLICIES</Text>
-              <View style={styles.settingsGroup}>
-                <PolicyItem
-                  icon={<Shield color={colors.primary} size={20} strokeWidth={2} />}
-                  title="Privacy Policy"
-                  subtitle="How we collect and use your data"
-                  onPress={handlePrivacyPolicy}
-                />
-                <PolicyItem
-                  icon={<FileText color={colors.primary} size={20} strokeWidth={2} />}
-                  title="Cookie Policy"
-                  subtitle="Information about cookies and tracking"
-                  onPress={handleCookiePolicy}
-                />
-                <PolicyItem
-                  icon={<Shield color={colors.primary} size={20} strokeWidth={2} />}
-                  title="Data Protection Policy"
-                  subtitle="Your data rights and protection"
-                  onPress={handleDataPolicy}
-                  showDivider
-                />
-              </View>
+              <Text style={styles.sectionTitle}>PRIVACY</Text>
+              {privacyPolicy.map((section) => (
+                <View key={section.title} style={styles.policyBlock}>
+                  <Text style={styles.policyTitle}>{section.title}</Text>
+                  <Text style={styles.policyBody}>{section.body}</Text>
+                </View>
+              ))}
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>AGREEMENTS</Text>
-              <View style={styles.settingsGroup}>
-                <PolicyItem
-                  icon={<FileText color={colors.primary} size={20} strokeWidth={2} />}
-                  title="Terms of Service"
-                  subtitle="Rules for using our services"
-                  onPress={handleTermsOfService}
-                />
-                <PolicyItem
-                  icon={<FileText color={colors.primary} size={20} strokeWidth={2} />}
-                  title="End User License Agreement"
-                  subtitle="Software license terms"
-                  onPress={handleLicenseAgreement}
-                  showDivider
-                />
-              </View>
-            </View>
-
-            <View style={styles.updateInfo}>
-              <Text style={styles.updateTitle}>Last Updated</Text>
-              <Text style={styles.updateDate}>January 2, 2026</Text>
-              <Text style={styles.updateText}>
-                We may update our policies from time to time. We will notify you of any significant changes.
-              </Text>
+              <Text style={styles.sectionTitle}>TERMS</Text>
+              {termsOfUse.map((section) => (
+                <View key={section.title} style={styles.policyBlock}>
+                  <Text style={styles.policyTitle}>{section.title}</Text>
+                  <Text style={styles.policyBody}>{section.body}</Text>
+                </View>
+              ))}
             </View>
 
             <View style={styles.bottomPadding} />
           </View>
         </ScrollView>
       </View>
-    </>
-  );
-}
-
-function PolicyItem({
-  icon,
-  title,
-  subtitle,
-  onPress,
-  showDivider = false,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  onPress: () => void;
-  showDivider?: boolean;
-}) {
-  return (
-    <>
-      <TouchableOpacity style={styles.policyItem} onPress={onPress} activeOpacity={0.7}>
-        <View style={styles.policyIcon}>
-          {icon}
-        </View>
-        <View style={styles.policyContent}>
-          <Text style={styles.policyTitle}>{title}</Text>
-          <Text style={styles.policySubtitle}>{subtitle}</Text>
-        </View>
-        <ExternalLink color={colors.textTertiary} size={20} strokeWidth={2} />
-      </TouchableOpacity>
-      {showDivider && <View style={styles.divider} />}
     </>
   );
 }
@@ -225,6 +144,15 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     letterSpacing: 0.5,
     marginBottom: 12,
+  },
+  policyBlock: {
+    marginBottom: 16,
+    gap: 6,
+  },
+  policyBody: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.text,
   },
   settingsGroup: {
     backgroundColor: colors.surface,
