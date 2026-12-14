@@ -16,3 +16,15 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
 6. Restart Expo. Create Account then asks for a password, creates the user, and uploads the on-device workspace after each save. The next sign-in on another device loads that workspace.
 
 The anon key is a public client key. The policies in the migration are what stop one account from reading another.
+
+Also run `supabase/migrations/002_consent.sql` so consent events can sync.
+
+Plaid and Stripe stay on the server. From the project directory:
+
+```
+supabase secrets set PLAID_CLIENT_ID=... PLAID_SECRET=... PLAID_ENV=sandbox STRIPE_SECRET_KEY=...
+supabase functions deploy plaid-link-token
+supabase functions deploy stripe-payment-intent
+```
+
+Then set `EXPO_PUBLIC_SUPABASE_FUNCTIONS_URL` to `https://YOUR_PROJECT.supabase.co/functions/v1`. The app asks those functions for a link token or a payment intent. It still needs the Plaid and Stripe mobile SDKs before a person can finish Link or confirm a card.

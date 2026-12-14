@@ -5,6 +5,8 @@ import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { useProduct } from '@/contexts/ProductContext';
 import { services } from '@/lib/config';
+import { createLinkToken } from '@/lib/banking/liveServices';
+import { recordConsent } from '@/lib/consentLog';
 import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
 import React from 'react';
@@ -17,17 +19,24 @@ export default function ConnectedAccountsScreen() {
   const linkedBureaus = bureaus.filter((bureau) => bureau.connected);
   const insets = useSafeAreaInsets();
 
-  const handleConnectBank = () => {
+  const handleConnectBank = async () => {
+    const token = await createLinkToken();
+    if (token.source === 'plaid' && token.linkToken) {
+      await recordConsent('bank-link', 'Requested a Plaid link token.');
+      Alert.alert('Plaid', token.message);
+      return;
+    }
     Alert.alert(
       'Connect Bank Account',
-      services.plaid
-        ? 'A Plaid client id is set, but Link still needs a backend that creates a link token. This will save a demo checking account on this device so the rest of the app can use a connected-bank state.'
-        : 'Plaid is not configured (EXPO_PUBLIC_PLAID_CLIENT_ID). Loan Agent will save a demo checking account on this device. It does not see your real bank login.',
+      token.source === 'demo'
+        ? 'Plaid Link is not configured. Loan Agent will save a demo checking account on this device. It does not see your bank login.'
+        : token.message,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Link on device',
+          text: 'Save demo account',
           onPress: () => {
+            void recordConsent('bank-link', 'Saved a demo bank connection on this device.');
             connectBank();
             Alert.alert('Bank linked', 'Demo checking ••••4821 is saved on this device.');
           },
