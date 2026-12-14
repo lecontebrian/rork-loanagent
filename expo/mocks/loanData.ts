@@ -55,7 +55,7 @@ export const lenders: Record<string, Lender> = {
   wellsFargo: {
     id: 'wells-fargo',
     name: 'Wells Fargo',
-    logo: 'https://cdn.brandfetch.io/wellsfargo.com/w/400/h/400',
+    logo: '',
     rating: 4.5,
     reviewCount: 12453,
     trustScore: 95,
@@ -63,7 +63,7 @@ export const lenders: Record<string, Lender> = {
   chaseBank: {
     id: 'chase-bank',
     name: 'Chase',
-    logo: 'https://cdn.brandfetch.io/chase.com/w/400/h/400',
+    logo: '',
     rating: 4.6,
     reviewCount: 18234,
     trustScore: 97,
@@ -71,7 +71,7 @@ export const lenders: Record<string, Lender> = {
   bankOfAmerica: {
     id: 'bank-of-america',
     name: 'Bank of America',
-    logo: 'https://cdn.brandfetch.io/bankofamerica.com/w/400/h/400',
+    logo: '',
     rating: 4.4,
     reviewCount: 15432,
     trustScore: 96,
@@ -79,7 +79,7 @@ export const lenders: Record<string, Lender> = {
   pnc: {
     id: 'pnc',
     name: 'PNC Bank',
-    logo: 'https://cdn.brandfetch.io/pnc.com/w/400/h/400',
+    logo: '',
     rating: 4.5,
     reviewCount: 14234,
     trustScore: 96,
@@ -87,7 +87,7 @@ export const lenders: Record<string, Lender> = {
   truist: {
     id: 'truist',
     name: 'Truist',
-    logo: 'https://cdn.brandfetch.io/truist.com/w/400/h/400',
+    logo: '',
     rating: 4.4,
     reviewCount: 13456,
     trustScore: 95,
@@ -95,7 +95,7 @@ export const lenders: Record<string, Lender> = {
   citiBank: {
     id: 'citi-bank',
     name: 'Citi',
-    logo: 'https://cdn.brandfetch.io/citi.com/w/400/h/400',
+    logo: '',
     rating: 4.5,
     reviewCount: 13245,
     trustScore: 95,
@@ -103,7 +103,7 @@ export const lenders: Record<string, Lender> = {
   usBank: {
     id: 'us-bank',
     name: 'U.S. Bank',
-    logo: 'https://cdn.brandfetch.io/usbank.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 11234,
     trustScore: 94,
@@ -111,7 +111,7 @@ export const lenders: Record<string, Lender> = {
   capitalOne: {
     id: 'capital-one',
     name: 'Capital One',
-    logo: 'https://cdn.brandfetch.io/capitalone.com/w/400/h/400',
+    logo: '',
     rating: 4.4,
     reviewCount: 16543,
     trustScore: 94,
@@ -119,7 +119,7 @@ export const lenders: Record<string, Lender> = {
   discover: {
     id: 'discover',
     name: 'Discover',
-    logo: 'https://cdn.brandfetch.io/discover.com/w/400/h/400',
+    logo: '',
     rating: 4.6,
     reviewCount: 14321,
     trustScore: 95,
@@ -127,7 +127,7 @@ export const lenders: Record<string, Lender> = {
   tdBank: {
     id: 'td-bank',
     name: 'TD Bank',
-    logo: 'https://cdn.brandfetch.io/td.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 11567,
     trustScore: 93,
@@ -135,7 +135,7 @@ export const lenders: Record<string, Lender> = {
   regions: {
     id: 'regions',
     name: 'Regions Bank',
-    logo: 'https://cdn.brandfetch.io/regions.com/w/400/h/400',
+    logo: '',
     rating: 4.2,
     reviewCount: 9876,
     trustScore: 92,
@@ -143,7 +143,7 @@ export const lenders: Record<string, Lender> = {
   fifthThird: {
     id: 'fifth-third',
     name: 'Fifth Third Bank',
-    logo: 'https://cdn.brandfetch.io/53.com/w/400/h/400',
+    logo: '',
     rating: 4.2,
     reviewCount: 8765,
     trustScore: 91,
@@ -151,7 +151,7 @@ export const lenders: Record<string, Lender> = {
   ally: {
     id: 'ally',
     name: 'Ally Bank',
-    logo: 'https://cdn.brandfetch.io/ally.com/w/400/h/400',
+    logo: '',
     rating: 4.7,
     reviewCount: 12456,
     trustScore: 94,
@@ -159,7 +159,7 @@ export const lenders: Record<string, Lender> = {
   marcus: {
     id: 'marcus',
     name: 'Marcus by Goldman Sachs',
-    logo: 'https://cdn.brandfetch.io/marcus.com/w/400/h/400',
+    logo: '',
     rating: 4.8,
     reviewCount: 10234,
     trustScore: 95,
@@ -167,7 +167,7 @@ export const lenders: Record<string, Lender> = {
   synchrony: {
     id: 'synchrony',
     name: 'Synchrony Bank',
-    logo: 'https://cdn.brandfetch.io/synchrony.com/w/400/h/400',
+    logo: '',
     rating: 4.1,
     reviewCount: 8543,
     trustScore: 90,
@@ -175,7 +175,7 @@ export const lenders: Record<string, Lender> = {
   citizensBank: {
     id: 'citizens-bank',
     name: 'Citizens Bank',
-    logo: 'https://cdn.brandfetch.io/citizensbank.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 10456,
     trustScore: 93,
@@ -183,7 +183,7 @@ export const lenders: Record<string, Lender> = {
   keyBank: {
     id: 'key-bank',
     name: 'KeyBank',
-    logo: 'https://cdn.brandfetch.io/key.com/w/400/h/400',
+    logo: '',
     rating: 4.2,
     reviewCount: 9234,
     trustScore: 92,
@@ -191,7 +191,7 @@ export const lenders: Record<string, Lender> = {
   huntington: {
     id: 'huntington',
     name: 'Huntington Bank',
-    logo: 'https://cdn.brandfetch.io/huntington.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 9567,
     trustScore: 92,
@@ -199,7 +199,7 @@ export const lenders: Record<string, Lender> = {
   sofi: {
     id: 'sofi',
     name: 'SoFi',
-    logo: 'https://cdn.brandfetch.io/sofi.com/w/400/h/400',
+    logo: '',
     rating: 4.8,
     reviewCount: 9876,
     trustScore: 93,
@@ -207,7 +207,7 @@ export const lenders: Record<string, Lender> = {
   upstart: {
     id: 'upstart',
     name: 'Upstart',
-    logo: 'https://cdn.brandfetch.io/upstart.com/w/400/h/400',
+    logo: '',
     rating: 4.4,
     reviewCount: 5432,
     trustScore: 89,
@@ -215,7 +215,7 @@ export const lenders: Record<string, Lender> = {
   lendingClub: {
     id: 'lending-club',
     name: 'LendingClub',
-    logo: 'https://cdn.brandfetch.io/lendingclub.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 7654,
     trustScore: 88,
@@ -223,7 +223,7 @@ export const lenders: Record<string, Lender> = {
   prosper: {
     id: 'prosper',
     name: 'Prosper',
-    logo: 'https://cdn.brandfetch.io/prosper.com/w/400/h/400',
+    logo: '',
     rating: 4.2,
     reviewCount: 6543,
     trustScore: 87,
@@ -231,7 +231,7 @@ export const lenders: Record<string, Lender> = {
   rocketMortgage: {
     id: 'rocket-mortgage',
     name: 'Rocket Mortgage',
-    logo: 'https://cdn.brandfetch.io/rocketmortgage.com/w/400/h/400',
+    logo: '',
     rating: 4.7,
     reviewCount: 15678,
     trustScore: 96,
@@ -239,7 +239,7 @@ export const lenders: Record<string, Lender> = {
   betterMortgage: {
     id: 'better-mortgage',
     name: 'Better.com',
-    logo: 'https://cdn.brandfetch.io/better.com/w/400/h/400',
+    logo: '',
     rating: 4.5,
     reviewCount: 11234,
     trustScore: 91,
@@ -247,7 +247,7 @@ export const lenders: Record<string, Lender> = {
   loanDepot: {
     id: 'loan-depot',
     name: 'loanDepot',
-    logo: 'https://cdn.brandfetch.io/loandepot.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 9876,
     trustScore: 90,
@@ -255,7 +255,7 @@ export const lenders: Record<string, Lender> = {
   affirm: {
     id: 'affirm',
     name: 'Affirm',
-    logo: 'https://cdn.brandfetch.io/affirm.com/w/400/h/400',
+    logo: '',
     rating: 4.7,
     reviewCount: 14321,
     trustScore: 92,
@@ -263,7 +263,7 @@ export const lenders: Record<string, Lender> = {
   afterpay: {
     id: 'afterpay',
     name: 'Afterpay',
-    logo: 'https://cdn.brandfetch.io/afterpay.com/w/400/h/400',
+    logo: '',
     rating: 4.6,
     reviewCount: 13456,
     trustScore: 91,
@@ -271,7 +271,7 @@ export const lenders: Record<string, Lender> = {
   klarna: {
     id: 'klarna',
     name: 'Klarna',
-    logo: 'https://cdn.brandfetch.io/klarna.com/w/400/h/400',
+    logo: '',
     rating: 4.5,
     reviewCount: 12765,
     trustScore: 90,
@@ -279,7 +279,7 @@ export const lenders: Record<string, Lender> = {
   navyFederal: {
     id: 'navy-federal',
     name: 'Navy Federal Credit Union',
-    logo: 'https://cdn.brandfetch.io/navyfederal.org/w/400/h/400',
+    logo: '',
     rating: 4.9,
     reviewCount: 18765,
     trustScore: 98,
@@ -287,7 +287,7 @@ export const lenders: Record<string, Lender> = {
   pentagon: {
     id: 'pentagon',
     name: 'Pentagon Federal Credit Union',
-    logo: 'https://cdn.brandfetch.io/penfed.org/w/400/h/400',
+    logo: '',
     rating: 4.7,
     reviewCount: 14567,
     trustScore: 96,
@@ -295,7 +295,7 @@ export const lenders: Record<string, Lender> = {
   alliant: {
     id: 'alliant',
     name: 'Alliant Credit Union',
-    logo: 'https://cdn.brandfetch.io/alliantcreditunion.org/w/400/h/400',
+    logo: '',
     rating: 4.8,
     reviewCount: 12345,
     trustScore: 95,
@@ -303,7 +303,7 @@ export const lenders: Record<string, Lender> = {
   schwab: {
     id: 'schwab',
     name: 'Charles Schwab Bank',
-    logo: 'https://cdn.brandfetch.io/schwab.com/w/400/h/400',
+    logo: '',
     rating: 4.7,
     reviewCount: 13456,
     trustScore: 96,
@@ -311,7 +311,7 @@ export const lenders: Record<string, Lender> = {
   americanExpress: {
     id: 'american-express',
     name: 'American Express',
-    logo: 'https://cdn.brandfetch.io/americanexpress.com/w/400/h/400',
+    logo: '',
     rating: 4.6,
     reviewCount: 15678,
     trustScore: 95,
@@ -319,7 +319,7 @@ export const lenders: Record<string, Lender> = {
   barclays: {
     id: 'barclays',
     name: 'Barclays',
-    logo: 'https://cdn.brandfetch.io/barclays.com/w/400/h/400',
+    logo: '',
     rating: 4.4,
     reviewCount: 11234,
     trustScore: 93,
@@ -327,7 +327,7 @@ export const lenders: Record<string, Lender> = {
   quickenLoans: {
     id: 'quicken-loans',
     name: 'Quicken Loans',
-    logo: 'https://cdn.brandfetch.io/quickenloans.com/w/400/h/400',
+    logo: '',
     rating: 4.6,
     reviewCount: 14532,
     trustScore: 95,
@@ -335,7 +335,7 @@ export const lenders: Record<string, Lender> = {
   guaranteedRate: {
     id: 'guaranteed-rate',
     name: 'Guaranteed Rate',
-    logo: 'https://cdn.brandfetch.io/rate.com/w/400/h/400',
+    logo: '',
     rating: 4.5,
     reviewCount: 11876,
     trustScore: 93,
@@ -343,7 +343,7 @@ export const lenders: Record<string, Lender> = {
   caliberHomeLoans: {
     id: 'caliber-home-loans',
     name: 'Caliber Home Loans',
-    logo: 'https://cdn.brandfetch.io/caliberhomeloans.com/w/400/h/400',
+    logo: '',
     rating: 4.4,
     reviewCount: 9234,
     trustScore: 91,
@@ -351,7 +351,7 @@ export const lenders: Record<string, Lender> = {
   fairwayIndependent: {
     id: 'fairway-independent',
     name: 'Fairway Independent Mortgage',
-    logo: 'https://cdn.brandfetch.io/fairwayindependentmc.com/w/400/h/400',
+    logo: '',
     rating: 4.6,
     reviewCount: 10543,
     trustScore: 92,
@@ -359,7 +359,7 @@ export const lenders: Record<string, Lender> = {
   newAmericanFunding: {
     id: 'new-american-funding',
     name: 'New American Funding',
-    logo: 'https://cdn.brandfetch.io/newamericanfunding.com/w/400/h/400',
+    logo: '',
     rating: 4.5,
     reviewCount: 8765,
     trustScore: 90,
@@ -367,7 +367,7 @@ export const lenders: Record<string, Lender> = {
   loanPal: {
     id: 'loan-pal',
     name: 'LoanPal',
-    logo: 'https://cdn.brandfetch.io/loanpal.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 7234,
     trustScore: 89,
@@ -375,7 +375,7 @@ export const lenders: Record<string, Lender> = {
   lendingTree: {
     id: 'lending-tree',
     name: 'LendingTree',
-    logo: 'https://cdn.brandfetch.io/lendingtree.com/w/400/h/400',
+    logo: '',
     rating: 4.4,
     reviewCount: 12456,
     trustScore: 88,
@@ -383,7 +383,7 @@ export const lenders: Record<string, Lender> = {
   freedomMortgage: {
     id: 'freedom-mortgage',
     name: 'Freedom Mortgage',
-    logo: 'https://cdn.brandfetch.io/freedommortgage.com/w/400/h/400',
+    logo: '',
     rating: 4.3,
     reviewCount: 9876,
     trustScore: 90,

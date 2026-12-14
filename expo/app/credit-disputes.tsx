@@ -1,10 +1,11 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Linking, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, Shield, CheckCircle, Star, Zap, TrendingUp, Award, Lock, ChevronRight, Users, FileText, Clock } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
@@ -19,7 +20,7 @@ const BENEFITS = [
   {
     icon: Shield,
     title: 'Professional Dispute Filing',
-    description: 'Nationwide Credit files disputes directly with bureaus on your behalf',
+    description: 'A practice checklist of items you might ask a bureau about',
   },
   {
     icon: TrendingUp,
@@ -39,7 +40,7 @@ const BENEFITS = [
   {
     icon: Award,
     title: 'Results Guarantee',
-    description: 'Nationwide Credit guarantees measurable improvement or your money back',
+    description: 'Sample promise language only. This screen does not guarantee a score change',
   },
 ];
 
@@ -53,17 +54,17 @@ const TESTIMONIALS = [
   {
     name: 'Marcus T.',
     score: '+112 pts',
-    text: 'Nationwide Credit removed 9 negative items from my report in just 3 months. My score went from 520 to 632!',
+    text: 'Sample story: a practice worksheet is not a customer result.',
   },
   {
     name: 'Keisha R.',
     score: '+94 pts',
-    text: 'I was denied a mortgage twice. After working with Nationwide Credit, I qualified and closed on my first home.',
+    text: 'Sample story: Loan Agent does not file disputes or approve mortgages.',
   },
   {
     name: 'David L.',
     score: '+78 pts',
-    text: 'Professional, responsive, and they actually deliver results. Best investment I\'ve made in my financial future.',
+    text: 'Sample story: nothing on this screen is a paid credit-repair service.',
   },
 ];
 
@@ -133,22 +134,17 @@ export default function CreditDisputesScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     }
     Alert.alert(
-      'Subscribe to Nationwide Credit',
-      `You will be charged $${MONTHLY_PRICE}/month for professional credit repair services. Nationwide Credit specialists will begin working on your disputes within 24 hours.\n\nCancel anytime.`,
+      'Preview only',
+      DEMO_COPY.repair,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Close', style: 'cancel' },
         {
-          text: 'Subscribe Now',
+          text: 'Mark as previewed',
           onPress: () => {
             if (Platform.OS !== 'web') {
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             }
             setIsSubscribed(true);
-            Alert.alert(
-              'Welcome to Nationwide Credit!',
-              'A credit specialist will contact you within 24 hours to begin your credit repair journey. Check your email for next steps.',
-              [{ text: 'Got It' }]
-            );
           },
         },
       ]
@@ -156,9 +152,7 @@ export default function CreditDisputesScreen() {
   }, []);
 
   const handleLearnMore = useCallback(() => {
-    Linking.openURL('https://www.nationwidecredit.com').catch(() => {
-      console.log('Could not open Nationwide Credit website');
-    });
+    Alert.alert('Credit repair', DEMO_COPY.repair);
   }, []);
 
   return (
@@ -176,7 +170,7 @@ export default function CreditDisputesScreen() {
           </TouchableOpacity>
           <View style={styles.headerTitleContainer}>
             <Text style={styles.headerTitle}>Credit Repair</Text>
-            <Text style={styles.headerSubtitle}>Powered by Nationwide Credit</Text>
+            <Text style={styles.headerSubtitle}>Demo worksheet</Text>
           </View>
           <View style={styles.backButton}>
             <Shield color="#00C853" size={22} strokeWidth={2.5} />
@@ -195,7 +189,7 @@ export default function CreditDisputesScreen() {
               end={{ x: 1, y: 1 }}
             >
               <View style={styles.partnerBadge}>
-                <Text style={styles.partnerBadgeText}>OFFICIAL PARTNER</Text>
+                <Text style={styles.partnerBadgeText}>DEMO</Text>
               </View>
 
               <View style={styles.heroLogoContainer}>
@@ -204,8 +198,8 @@ export default function CreditDisputesScreen() {
                 </View>
               </View>
 
-              <Text style={styles.heroTitle}>Nationwide Credit</Text>
-              <Text style={styles.heroTagline}>Professional Credit Repair Services</Text>
+              <Text style={styles.heroTitle}>Sample repair plan</Text>
+              <Text style={styles.heroTagline}>Nothing is filed with a credit bureau</Text>
 
               <View style={styles.heroDivider} />
 
@@ -227,7 +221,7 @@ export default function CreditDisputesScreen() {
           </Animated.View>
 
           <View style={styles.resultsSection}>
-            <Text style={styles.resultsLabel}>PROVEN RESULTS</Text>
+            <Text style={styles.resultsLabel}>SAMPLE FIGURES</Text>
             <View style={styles.resultsRow}>
               {RESULTS.map((result, index) => (
                 <View key={index} style={styles.resultCard}>
@@ -270,7 +264,7 @@ export default function CreditDisputesScreen() {
           </View>
 
           <View style={styles.testimonialSection}>
-            <Text style={styles.sectionTitle}>Client Success Stories</Text>
+            <Text style={styles.sectionTitle}>Sample stories</Text>
             {TESTIMONIALS.map((testimonial, index) => (
               <View key={index} style={styles.testimonialCard}>
                 <View style={styles.testimonialHeader}>
@@ -341,12 +335,12 @@ export default function CreditDisputesScreen() {
                 {isSubscribed ? (
                   <>
                     <CheckCircle color="#00C853" size={24} strokeWidth={2.5} />
-                    <Text style={[styles.subscribeButtonText, { color: '#00C853' }]}>Subscribed - Active</Text>
+                    <Text style={[styles.subscribeButtonText, { color: '#00C853' }]}>Preview saved on this device</Text>
                   </>
                 ) : (
                   <>
                     <Zap color={colors.white} size={24} strokeWidth={2.5} />
-                    <Text style={styles.subscribeButtonText}>Start Credit Repair - ${MONTHLY_PRICE}/mo</Text>
+                    <Text style={styles.subscribeButtonText}>Preview plan (no charge)</Text>
                   </>
                 )}
               </LinearGradient>
@@ -359,14 +353,14 @@ export default function CreditDisputesScreen() {
             onPress={handleLearnMore}
             testID="learn-more-button"
           >
-            <Text style={styles.learnMoreText}>Learn More About Nationwide Credit</Text>
+            <Text style={styles.learnMoreText}>Why this is a demo</Text>
             <ChevronRight color={colors.textSecondary} size={18} strokeWidth={2} />
           </TouchableOpacity>
 
           <View style={styles.disclaimerContainer}>
             <Lock color={colors.textTertiary} size={14} strokeWidth={2} />
             <Text style={styles.disclaimerText}>
-              Secure payment processed by Nationwide Credit. By subscribing, you agree to Nationwide Credit&apos;s Terms of Service and authorize a recurring charge of ${MONTHLY_PRICE}/month. Results may vary. Nationwide Credit is a registered credit repair organization.
+              {DEMO_COPY.repair} The ${MONTHLY_PRICE} figure is sample pricing, not a bill.
             </Text>
           </View>
 

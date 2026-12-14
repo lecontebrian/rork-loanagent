@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Image, Animated } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Animated } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, Clock, CheckCircle, Sparkles, Bell, ArrowRightLeft } from 'lucide-react-native';
@@ -9,6 +9,9 @@ import { LoanOffer, LoanType } from '@/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import PaywallModal from '@/components/PaywallModal';
+import Mark from '@/components/Mark';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 
 export default function LoanOffersScreen() {
   const router = useRouter();
@@ -74,9 +77,9 @@ export default function LoanOffersScreen() {
             <View style={styles.loadingSpinnerContainer}>
               <ActivityIndicator size="large" color={colors.primary} />
             </View>
-            <Text style={styles.loadingText}>Finding Your Perfect Match</Text>
+            <Text style={styles.loadingText}>Building sample estimates</Text>
             <Text style={styles.loadingSubtext}>
-              Analyzing {creditInfo?.score || 720} credit score
+              Using the illustrative score {creditInfo?.score || 720}
             </Text>
             <View style={styles.loadingDots}>
               <View style={[styles.loadingDot, { backgroundColor: colors.primary }]} />
@@ -136,11 +139,12 @@ export default function LoanOffersScreen() {
             ]}
           >
             <View style={styles.resultHeader}>
-              <Text style={styles.title}>{offers.length} Personalized Offers</Text>
+              <Text style={styles.title}>{offers.length} sample offers</Text>
               <Text style={styles.description}>
-                Matched to your credit profile
+                Sorted by sample APR
               </Text>
             </View>
+            <DemoNotice message={DEMO_COPY.offers} />
 
             <View style={styles.offersList}>
               {offers.map((offer, index) => (
@@ -153,22 +157,18 @@ export default function LoanOffersScreen() {
                       end={{ x: 1, y: 0 }}
                     >
                       <Sparkles color={colors.white} size={12} strokeWidth={2.5} />
-                      <Text style={styles.bestMatchText}>BEST MATCH</Text>
+                      <Text style={styles.bestMatchText}>SAMPLE MATCH</Text>
                     </LinearGradient>
                   )}
                   
                   <View style={styles.offerHeader}>
                     <View style={styles.lenderInfo}>
-                      <Image
-                        source={{ uri: offer.lender.logo }}
-                        style={styles.lenderLogo}
-                        resizeMode="contain"
-                      />
+                      <Mark name={offer.lender.name} size={52} />
                       <View>
                         <Text style={styles.lenderName}>{offer.lender.name}</Text>
                         <View style={styles.approvalBadge}>
                           <View style={[styles.approvalDot, { backgroundColor: colors.success }]} />
-                          <Text style={styles.approvalText}>{offer.approvalLikelihood}% approval</Text>
+                          <Text style={styles.approvalText}>Illustrative match {offer.approvalLikelihood}%</Text>
                         </View>
                       </View>
                     </View>
@@ -226,11 +226,11 @@ export default function LoanOffersScreen() {
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                       >
-                        <Text style={styles.applyButtonTextPrimary}>Apply Now</Text>
+                        <Text style={styles.applyButtonTextPrimary}>Continue with sample</Text>
                       </LinearGradient>
                     ) : (
                       <View style={styles.applyButtonSecondary}>
-                        <Text style={styles.applyButtonText}>Apply Now</Text>
+                        <Text style={styles.applyButtonText}>Continue with sample</Text>
                       </View>
                     )}
                   </TouchableOpacity>

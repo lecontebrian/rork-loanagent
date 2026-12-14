@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Animated } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, TrendingDown, DollarSign, Zap, CheckCircle2, ArrowRight } from 'lucide-react-native';
 import colors from '@/constants/colors';
@@ -6,6 +6,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { generateLoanOffers } from '@/mocks/loanData';
+import Mark from '@/components/Mark';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 
 export default function RefinanceOffersScreen() {
   const router = useRouter();
@@ -67,10 +70,11 @@ export default function RefinanceOffersScreen() {
                   <Text style={styles.successBadgeText}>MATCHED</Text>
                 </View>
                 <Text style={styles.successTitle}>We Found {offers.length} Great Options!</Text>
-                <Text style={styles.successSubtitle}>Personalized refinance offers based on your profile</Text>
+                <Text style={styles.successSubtitle}>{DEMO_COPY.offers}</Text>
               </LinearGradient>
             </View>
 
+            <DemoNotice message={DEMO_COPY.offers} />
             <Text style={styles.sectionTitle}>Recommended for You</Text>
 
             <View style={styles.offersContainer}>
@@ -80,18 +84,14 @@ export default function RefinanceOffersScreen() {
                   <View key={offer.id} style={styles.offerCard}>
                     {index === 0 && (
                       <View style={styles.bestMatchBadge}>
-                        <Text style={styles.bestMatchText}>BEST MATCH</Text>
+                        <Text style={styles.bestMatchText}>SAMPLE</Text>
                       </View>
                     )}
                     
                     <View style={styles.offerHeader}>
-                      <Image
-                        source={{ uri: offer.lender.logo }}
-                        style={styles.lenderLogo}
-                        resizeMode="contain"
-                      />
+                      <Mark name={offer.lender.name} size={56} />
                       <View style={styles.approvalBadge}>
-                        <Text style={styles.approvalText}>{offer.approvalLikelihood}% Match</Text>
+                        <Text style={styles.approvalText}>Illustrative match {offer.approvalLikelihood}%</Text>
                       </View>
                     </View>
 

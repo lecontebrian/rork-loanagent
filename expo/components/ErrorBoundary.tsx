@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import colors from '@/constants/colors';
+import { captureException } from '@/lib/errorReporting';
 
 type Props = {
   children: React.ReactNode;
@@ -27,6 +28,7 @@ export default class ErrorBoundary extends React.PureComponent<Props, State> {
   componentDidCatch(error: unknown, errorInfo: React.ErrorInfo) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error('[ErrorBoundary] Caught error', { message: msg, error, componentStack: errorInfo.componentStack });
+    captureException(error, { componentStack: errorInfo.componentStack ?? '' });
     this.setState({ componentStack: errorInfo.componentStack ?? '' });
   }
 

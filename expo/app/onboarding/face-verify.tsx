@@ -94,7 +94,7 @@ export default function FaceVerifyScreen() {
 
       <SafeAreaView style={styles.footer} edges={['bottom']}>
         <Text style={styles.instructionText}>
-          Position your face within the frame
+          Position your face within the frame. This check stays on the device.
         </Text>
         <TouchableOpacity
           style={[styles.captureButton, captured && styles.captureButtonSuccess]}

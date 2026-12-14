@@ -9,25 +9,48 @@ function readEnv(value: string | undefined): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export const appConfig = {
-  rorkApiBaseUrl: readEnv(process.env.EXPO_PUBLIC_RORK_API_BASE_URL),
-  plaidClientId: readEnv(process.env.EXPO_PUBLIC_PLAID_CLIENT_ID),
-  plaidEnv: readEnv(process.env.EXPO_PUBLIC_PLAID_ENV) || 'sandbox',
-  experianPartnerId: readEnv(process.env.EXPO_PUBLIC_EXPERIAN_PARTNER_ID),
-  stripePublishableKey: readEnv(process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY),
-  supportEmail: readEnv(process.env.EXPO_PUBLIC_SUPPORT_EMAIL),
-  googleWebClientId: readEnv(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID),
-  appleServiceId: readEnv(process.env.EXPO_PUBLIC_APPLE_SERVICE_ID),
-  helpCenterUrl: readEnv(process.env.EXPO_PUBLIC_HELP_CENTER_URL),
-};
+export interface AppEnv {
+  EXPO_PUBLIC_RORK_API_BASE_URL?: string;
+  EXPO_PUBLIC_PLAID_CLIENT_ID?: string;
+  EXPO_PUBLIC_PLAID_ENV?: string;
+  EXPO_PUBLIC_EXPERIAN_PARTNER_ID?: string;
+  EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY?: string;
+  EXPO_PUBLIC_SUPPORT_EMAIL?: string;
+  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?: string;
+  EXPO_PUBLIC_APPLE_SERVICE_ID?: string;
+  EXPO_PUBLIC_HELP_CENTER_URL?: string;
+  EXPO_PUBLIC_SENTRY_DSN?: string;
+}
 
-export const services = {
-  hostedAgent: appConfig.rorkApiBaseUrl.length > 0,
-  plaid: appConfig.plaidClientId.length > 0,
-  experian: appConfig.experianPartnerId.length > 0,
-  stripe: appConfig.stripePublishableKey.length > 0,
-  supportEmail: appConfig.supportEmail.length > 0,
-  googleAuth: appConfig.googleWebClientId.length > 0,
-  appleAuth: appConfig.appleServiceId.length > 0,
-  helpCenter: appConfig.helpCenterUrl.length > 0,
-};
+export function deriveConfig(env: AppEnv) {
+  return {
+    rorkApiBaseUrl: readEnv(env.EXPO_PUBLIC_RORK_API_BASE_URL),
+    plaidClientId: readEnv(env.EXPO_PUBLIC_PLAID_CLIENT_ID),
+    plaidEnv: readEnv(env.EXPO_PUBLIC_PLAID_ENV) || 'sandbox',
+    experianPartnerId: readEnv(env.EXPO_PUBLIC_EXPERIAN_PARTNER_ID),
+    stripePublishableKey: readEnv(env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY),
+    supportEmail: readEnv(env.EXPO_PUBLIC_SUPPORT_EMAIL),
+    googleWebClientId: readEnv(env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID),
+    appleServiceId: readEnv(env.EXPO_PUBLIC_APPLE_SERVICE_ID),
+    helpCenterUrl: readEnv(env.EXPO_PUBLIC_HELP_CENTER_URL),
+    sentryDsn: readEnv(env.EXPO_PUBLIC_SENTRY_DSN),
+  };
+}
+
+export function deriveServices(env: AppEnv) {
+  const config = deriveConfig(env);
+  return {
+    hostedAgent: config.rorkApiBaseUrl.length > 0,
+    plaid: config.plaidClientId.length > 0,
+    experian: config.experianPartnerId.length > 0,
+    stripe: config.stripePublishableKey.length > 0,
+    supportEmail: config.supportEmail.length > 0,
+    googleAuth: config.googleWebClientId.length > 0,
+    appleAuth: config.appleServiceId.length > 0,
+    helpCenter: config.helpCenterUrl.length > 0,
+    sentry: config.sentryDsn.length > 0,
+  };
+}
+
+export const appConfig = deriveConfig(process.env as AppEnv);
+export const services = deriveServices(process.env as AppEnv);

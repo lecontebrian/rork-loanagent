@@ -16,6 +16,8 @@ import {
   AlertCircle
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect } from 'react';
 
@@ -237,6 +239,7 @@ export default function InvestmentOptionsScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
+          <DemoNotice message={DEMO_COPY.invest} />
           <Animated.View style={[styles.heroCard, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
             <LinearGradient
               colors={['#00D66F', '#1D9BF0']}

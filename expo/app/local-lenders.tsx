@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, TextInput, Alert, Share, Image, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, TextInput, Alert, Share, Linking } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { ArrowLeft, MapPin, Search, Star, Phone, Globe, Navigation, Award, Filter, Bookmark, Share2, Settings } from 'lucide-react-native';
 import ScreenMenu from '@/components/ScreenMenu';
@@ -9,11 +9,15 @@ import { useProduct } from '@/contexts/ProductContext';
 import FormModal, { ModalButton, ModalField } from '@/components/FormModal';
 
 import { BANKS } from '@/constants/banks';
+import Mark from '@/components/Mark';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
+
+const MARK_COLORS = ['#24362C', '#1E3348', '#3A3228', '#2C3140'];
 
 interface LocalLender {
   id: string;
   name: string;
-  logo: string;
   type: 'credit-union' | 'community-bank' | 'cdfi' | 'national-bank';
   distance: string;
   rating: number;
@@ -40,16 +44,15 @@ export default function LocalLendersScreen() {
   const lenders = useMemo<LocalLender[]>(() => BANKS.map((bank, index) => ({
     id: String(index + 1),
     name: bank.name,
-    logo: bank.logo,
     type: LENDER_TYPES[index % LENDER_TYPES.length],
     distance: `${(0.6 + (index % 10) * 0.7).toFixed(1)} miles`,
     rating: Number((4.2 + (index % 6) * 0.12).toFixed(1)),
-    members: `${10 + (index % 40)}M+`,
+    members: 'Directory sample',
     specialties: SPECIALTY_SETS[index % SPECIALTY_SETS.length],
-    phone: `(800) 555-${String(1000 + index).padStart(4, '0')}`,
-    website: `https://www.${bank.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
-    benefits: ['Mobile banking', 'Local decisioning', 'Member support'],
-    brandColor: bank.color,
+    phone: '',
+    website: '',
+    benefits: ['Sample listing', 'Confirm details with the institution'],
+    brandColor: MARK_COLORS[index % MARK_COLORS.length],
   })), []);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<'all' | LocalLender['type']>('all');
@@ -161,6 +164,7 @@ export default function LocalLendersScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
+          <DemoNotice message={DEMO_COPY.lenders} />
           <Animated.View style={[styles.locationCard, { opacity: fadeAnim }]}>
             <View style={styles.locationIcon}>
               <MapPin color={colors.primary} size={24} strokeWidth={2.5} />
@@ -235,7 +239,7 @@ export default function LocalLendersScreen() {
               >
                 <View style={styles.lenderHeader}>
                   <View style={styles.lenderHeaderContent}>
-                    <Image source={{ uri: lender.logo }} style={styles.lenderLogo} resizeMode="contain" />
+                    <Mark name={lender.name} size={56} />
                     <View style={styles.lenderInfo}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Text style={styles.lenderName}>{lender.name}</Text>
@@ -300,7 +304,7 @@ export default function LocalLendersScreen() {
                   <TouchableOpacity
                     style={styles.actionButton}
                     activeOpacity={0.7}
-                    onPress={() => Linking.openURL(`tel:${lender.phone.replace(/[^\d+]/g, '')}`).catch(() => Alert.alert('Call', lender.phone))}
+                    onPress={() => Alert.alert('Call', 'This directory does not include a real phone number. Look up the institution yourself before calling.')}
                   >
                     <Phone color={lender.brandColor || colors.primary} size={18} strokeWidth={2.5} />
                     <Text style={styles.actionButtonText}>Call</Text>
@@ -308,7 +312,7 @@ export default function LocalLendersScreen() {
                   <TouchableOpacity
                     style={styles.actionButton}
                     activeOpacity={0.7}
-                    onPress={() => Linking.openURL(lender.website).catch(() => Alert.alert('Website', 'Could not open the site.'))}
+                    onPress={() => Alert.alert('Website', 'This directory does not link to a lender website. Search for the institution by name.')}
                   >
                     <Globe color={lender.brandColor || colors.success} size={18} strokeWidth={2.5} />
                     <Text style={styles.actionButtonText}>Website</Text>

@@ -30,6 +30,8 @@ import {
   BarChart3,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import { useAffiliate, affiliateTiers } from '@/contexts/AffiliateContext';
 import React, { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -109,6 +111,7 @@ export default function AffiliateDashboardScreen() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+          <DemoNotice message={DEMO_COPY.affiliate} />
           <View style={styles.tierCard}>
             <LinearGradient
               colors={[currentTier?.color || '#8E8E93', currentTier?.color + 'CC' || '#8E8E93CC']}

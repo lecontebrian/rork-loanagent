@@ -4,6 +4,7 @@ import { X, Check, Crown, Shield, Zap } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
+import { DEMO_COPY } from '@/lib/serviceMode';
 
 const { width, height } = Dimensions.get('window');
 
@@ -103,6 +104,7 @@ export default function PaywallModal({ visible, onClose, featureName, benefitDes
 
             <Text style={styles.title}>Unlock {featureName}</Text>
             <Text style={styles.subtitle}>{benefitDescription}</Text>
+            <Text style={styles.demoLine}>{DEMO_COPY.premium}</Text>
 
             <View style={styles.featuresList}>
               {features.map((feature, index) => (
@@ -225,9 +227,25 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 32,
+    marginBottom: 12,
     lineHeight: 22,
     paddingHorizontal: 20,
+  },
+  demoLine: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '700',
+    color: colors.demoText,
+    backgroundColor: colors.demoBackground,
+    borderColor: colors.demoBorder,
+    borderWidth: 1,
+    borderRadius: 12,
+    textAlign: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 24,
+    marginHorizontal: 20,
+    overflow: 'hidden',
   },
   featuresList: {
     width: '100%',

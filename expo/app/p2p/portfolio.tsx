@@ -20,18 +20,14 @@ import {
   Layers3
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useP2PWallet } from '@/contexts/P2PWalletContext';
 
 const CK_GREEN = '#5BDE00';
 const CK_GREEN_DARK = '#2B8000';
-const CK_TEXT = '#111827';
-const CK_TEXT_SECONDARY = '#6B7280';
-const CK_BORDER = '#E5E7EB';
-const CK_BG = '#F9FAFB';
-const CK_SURFACE = '#FFFFFF';
-const CK_SURFACE_SUBTLE = '#F3F4F6';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -176,7 +172,7 @@ export default function P2PPortfolioScreen() {
           activeOpacity={0.8}
         >
           <View style={[styles.quickActionIcon, { backgroundColor: 'rgba(17, 24, 39, 0.06)' }]}>
-            <PiggyBank color={CK_TEXT} size={20} strokeWidth={2.25} />
+            <PiggyBank color={colors.text} size={20} strokeWidth={2.25} />
           </View>
           <Text style={styles.quickActionTitle}>Browse</Text>
           <Text style={styles.quickActionSubtitle}>New Loans</Text>
@@ -212,7 +208,7 @@ export default function P2PPortfolioScreen() {
                       styles.bar,
                       { 
                         height: `${(data.return / maxReturn) * 100}%`,
-                        backgroundColor: data.return >= avgMonthlyReturn ? CK_GREEN : CK_TEXT_SECONDARY,
+                        backgroundColor: data.return >= avgMonthlyReturn ? CK_GREEN : colors.textSecondary,
                       },
                     ]}
                   />
@@ -229,7 +225,7 @@ export default function P2PPortfolioScreen() {
             <Text style={styles.legendText}>Above Avg</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: CK_TEXT_SECONDARY }]} />
+            <View style={[styles.legendDot, { backgroundColor: colors.textSecondary }]} />
             <Text style={styles.legendText}>Below Avg</Text>
           </View>
           <Text style={styles.legendAvg}>Avg: {avgMonthlyReturn.toFixed(2)}%/mo</Text>
@@ -246,7 +242,7 @@ export default function P2PPortfolioScreen() {
         </View>
         <View style={styles.metricCard}>
           <View style={styles.metricIconContainer}>
-            <ArrowUpRight color={CK_TEXT} size={17} strokeWidth={2.35} />
+            <ArrowUpRight color={colors.text} size={17} strokeWidth={2.35} />
           </View>
           <Text style={styles.metricValue}>{Math.max(...monthlyData.map(d => d.return)).toFixed(2)}%</Text>
           <Text style={styles.metricLabel}>Best Month</Text>
@@ -260,7 +256,7 @@ export default function P2PPortfolioScreen() {
         </View>
         <View style={styles.metricCard}>
           <View style={styles.metricIconContainer}>
-            <CalendarDays color={CK_TEXT_SECONDARY} size={17} strokeWidth={2.35} />
+            <CalendarDays color={colors.textSecondary} size={17} strokeWidth={2.35} />
           </View>
           <Text style={styles.metricValue}>{totalROI.toFixed(1)}%</Text>
           <Text style={styles.metricLabel}>Total ROI</Text>
@@ -290,7 +286,7 @@ export default function P2PPortfolioScreen() {
 
       {investmentTransactions.length === 0 ? (
         <View style={styles.emptyState}>
-          <PiggyBank color={CK_TEXT_SECONDARY} size={44} strokeWidth={1.75} />
+          <PiggyBank color={colors.textSecondary} size={44} strokeWidth={1.75} />
           <Text style={styles.emptyStateTitle}>No investments yet</Text>
           <Text style={styles.emptyStateText}>Start investing in P2P loans to see your portfolio here</Text>
           <TouchableOpacity
@@ -506,7 +502,7 @@ export default function P2PPortfolioScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.root}>
         <LinearGradient
-          colors={[CK_BG, '#FFFFFF']}
+          colors={[colors.background, '#FFFFFF']}
           style={StyleSheet.absoluteFill}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
@@ -519,7 +515,7 @@ export default function P2PPortfolioScreen() {
               onPress={() => router.back()}
               activeOpacity={0.7}
             >
-              <ArrowLeft color={CK_TEXT} size={21} strokeWidth={2.4} />
+              <ArrowLeft color={colors.text} size={21} strokeWidth={2.4} />
             </TouchableOpacity>
             <View style={styles.headerTitleContainer}>
               <Text style={styles.headerTitle}>My Portfolio</Text>
@@ -530,7 +526,7 @@ export default function P2PPortfolioScreen() {
               onPress={() => router.push('/p2p-wallet' as any)}
               activeOpacity={0.7}
             >
-              <Wallet color={CK_TEXT} size={19} strokeWidth={2.3} />
+              <Wallet color={colors.text} size={19} strokeWidth={2.3} />
             </TouchableOpacity>
           </View>
 
@@ -553,6 +549,7 @@ export default function P2PPortfolioScreen() {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
+            <DemoNotice message={DEMO_COPY.p2p} />
             {viewMode === 'overview' && renderOverviewTab()}
             {viewMode === 'investments' && renderInvestmentsTab()}
             {viewMode === 'earnings' && renderEarningsTab()}
@@ -565,18 +562,18 @@ export default function P2PPortfolioScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: CK_BG },
+  root: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, backgroundColor: 'transparent' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 },
   backButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.94)', borderWidth: 1, borderColor: 'rgba(17,24,39,0.08)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10, elevation: 2 },
   headerTitleContainer: { alignItems: 'center' },
-  headerTitle: { fontSize: 20, fontWeight: '800' as const, color: CK_TEXT },
-  headerSubtitle: { marginTop: 3, fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
+  headerTitle: { fontSize: 20, fontWeight: '800' as const, color: colors.text },
+  headerSubtitle: { marginTop: 3, fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary },
   walletButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.94)', borderWidth: 1, borderColor: 'rgba(17,24,39,0.08)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10, elevation: 2 },
-  tabContainer: { flexDirection: 'row', marginHorizontal: 20, backgroundColor: CK_SURFACE, borderRadius: 16, padding: 4, marginBottom: 16, borderWidth: 1, borderColor: CK_BORDER },
+  tabContainer: { flexDirection: 'row', marginHorizontal: 20, backgroundColor: colors.surface, borderRadius: 16, padding: 4, marginBottom: 16, borderWidth: 1, borderColor: colors.border },
   tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10 },
   tabActive: { backgroundColor: 'rgba(91,222,0,0.16)', borderWidth: 1, borderColor: 'rgba(91,222,0,0.35)' },
-  tabText: { fontSize: 14, fontWeight: '700' as const, color: CK_TEXT_SECONDARY },
+  tabText: { fontSize: 14, fontWeight: '700' as const, color: colors.textSecondary },
   tabTextActive: { color: CK_GREEN_DARK },
   scrollContent: { paddingHorizontal: 20, paddingTop: 2 },
   portfolioValueCard: { borderRadius: 24, overflow: 'hidden', marginBottom: 20, borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)', shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 18, elevation: 5 },
@@ -594,17 +591,17 @@ const styles = StyleSheet.create({
   portfolioStatLabel: { fontSize: 12, fontWeight: '500' as const, color: 'rgba(255,255,255,0.7)', marginBottom: 4 },
   portfolioStatValue: { fontSize: 18, fontWeight: '700' as const, color: colors.white },
   quickActionsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
-  quickActionCard: { flex: 1, backgroundColor: CK_SURFACE, borderRadius: 18, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: CK_BORDER, shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
+  quickActionCard: { flex: 1, backgroundColor: colors.surface, borderRadius: 18, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
   quickActionIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 10, borderWidth: 1, borderColor: 'rgba(17,24,39,0.06)' },
-  quickActionTitle: { fontSize: 14, fontWeight: '800' as const, color: CK_TEXT, marginBottom: 2 },
-  quickActionSubtitle: { fontSize: 11, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
-  chartSection: { backgroundColor: CK_SURFACE, borderRadius: 22, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: CK_BORDER, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.06, shadowRadius: 18, elevation: 3 },
+  quickActionTitle: { fontSize: 14, fontWeight: '800' as const, color: colors.text, marginBottom: 2 },
+  quickActionSubtitle: { fontSize: 11, fontWeight: '600' as const, color: colors.textSecondary },
+  chartSection: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.06, shadowRadius: 18, elevation: 3 },
   chartHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  chartTitle: { fontSize: 16, fontWeight: '800' as const, color: CK_TEXT },
+  chartTitle: { fontSize: 16, fontWeight: '800' as const, color: colors.text },
   timeRangeRow: { flexDirection: 'row', gap: 6 },
-  timeRangeChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: CK_SURFACE_SUBTLE, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
+  timeRangeChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
   timeRangeChipActive: { backgroundColor: 'rgba(91,222,0,0.18)', borderColor: 'rgba(91,222,0,0.35)' },
-  timeRangeText: { fontSize: 11, fontWeight: '700' as const, color: CK_TEXT_SECONDARY },
+  timeRangeText: { fontSize: 11, fontWeight: '700' as const, color: colors.textSecondary },
   timeRangeTextActive: { color: CK_GREEN_DARK },
   chartContainer: { height: 140, marginBottom: 16 },
   barChart: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 },
@@ -615,72 +612,72 @@ const styles = StyleSheet.create({
   chartLegend: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 11, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
-  legendAvg: { marginLeft: 'auto', fontSize: 11, fontWeight: '700' as const, color: CK_TEXT_SECONDARY },
+  legendText: { fontSize: 11, fontWeight: '600' as const, color: colors.textSecondary },
+  legendAvg: { marginLeft: 'auto', fontSize: 11, fontWeight: '700' as const, color: colors.textSecondary },
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
-  metricCard: { width: (SCREEN_WIDTH - 52) / 2, backgroundColor: CK_SURFACE, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: CK_BORDER, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.05, shadowRadius: 16, elevation: 2 },
-  metricIconContainer: { width: 36, height: 36, borderRadius: 13, backgroundColor: CK_SURFACE_SUBTLE, alignItems: 'center', justifyContent: 'center', marginBottom: 12, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
-  metricValue: { fontSize: 22, fontWeight: '900' as const, color: CK_TEXT, marginBottom: 4 },
-  metricLabel: { fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
-  investmentSummary: { flexDirection: 'row', backgroundColor: CK_SURFACE, borderRadius: 18, padding: 18, marginBottom: 20, borderWidth: 1, borderColor: CK_BORDER, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.06, shadowRadius: 18, elevation: 3 },
+  metricCard: { width: (SCREEN_WIDTH - 52) / 2, backgroundColor: colors.surface, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.05, shadowRadius: 16, elevation: 2 },
+  metricIconContainer: { width: 36, height: 36, borderRadius: 13, backgroundColor: colors.surfaceSecondary, alignItems: 'center', justifyContent: 'center', marginBottom: 12, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
+  metricValue: { fontSize: 22, fontWeight: '900' as const, color: colors.text, marginBottom: 4 },
+  metricLabel: { fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary },
+  investmentSummary: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 18, padding: 18, marginBottom: 20, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.06, shadowRadius: 18, elevation: 3 },
   investmentSummaryItem: { flex: 1, alignItems: 'center' },
-  investmentSummaryDivider: { width: 1, backgroundColor: CK_BORDER },
-  investmentSummaryValue: { fontSize: 18, fontWeight: '800' as const, color: CK_TEXT, marginBottom: 4 },
-  investmentSummaryLabel: { fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
+  investmentSummaryDivider: { width: 1, backgroundColor: colors.border },
+  investmentSummaryValue: { fontSize: 18, fontWeight: '800' as const, color: colors.text, marginBottom: 4 },
+  investmentSummaryLabel: { fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary },
   emptyState: { alignItems: 'center', paddingVertical: 60, gap: 12 },
-  emptyStateTitle: { fontSize: 17, fontWeight: '800' as const, color: CK_TEXT },
-  emptyStateText: { fontSize: 14, fontWeight: '600' as const, color: CK_TEXT_SECONDARY, textAlign: 'center', paddingHorizontal: 20 },
+  emptyStateTitle: { fontSize: 17, fontWeight: '800' as const, color: colors.text },
+  emptyStateText: { fontSize: 14, fontWeight: '600' as const, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 20 },
   emptyStateButton: { marginTop: 8, paddingHorizontal: 24, paddingVertical: 12, backgroundColor: CK_GREEN, borderRadius: 14 },
   emptyStateButtonText: { fontSize: 15, fontWeight: '600' as const, color: colors.white },
   investmentsList: { gap: 14 },
-  investmentCard: { backgroundColor: CK_SURFACE, borderRadius: 18, padding: 18, borderWidth: 1, borderColor: CK_BORDER, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.06, shadowRadius: 18, elevation: 3 },
+  investmentCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 18, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.06, shadowRadius: 18, elevation: 3 },
   investmentCardSelected: { borderColor: 'rgba(91,222,0,0.55)', backgroundColor: 'rgba(91,222,0,0.06)' },
   investmentCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
   investmentBorrower: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   borrowerAvatar: { width: 42, height: 42, borderRadius: 14, backgroundColor: CK_GREEN, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' },
   borrowerInitial: { fontSize: 17, fontWeight: '700' as const, color: colors.white },
-  investmentBorrowerName: { fontSize: 15, fontWeight: '700' as const, color: CK_TEXT },
-  investmentPurpose: { fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY, marginTop: 2 },
+  investmentBorrowerName: { fontSize: 15, fontWeight: '700' as const, color: colors.text },
+  investmentPurpose: { fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary, marginTop: 2 },
   investmentStatus: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   investmentStatusText: { fontSize: 12, fontWeight: '600' as const },
-  investmentAmounts: { flexDirection: 'row', backgroundColor: CK_SURFACE_SUBTLE, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
+  investmentAmounts: { flexDirection: 'row', backgroundColor: colors.surfaceSecondary, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
   investmentAmountItem: { flex: 1, alignItems: 'center' },
-  investmentAmountLabel: { fontSize: 11, fontWeight: '600' as const, color: CK_TEXT_SECONDARY, marginBottom: 4 },
-  investmentAmountValue: { fontSize: 15, fontWeight: '800' as const, color: CK_TEXT },
+  investmentAmountLabel: { fontSize: 11, fontWeight: '600' as const, color: colors.textSecondary, marginBottom: 4 },
+  investmentAmountValue: { fontSize: 15, fontWeight: '800' as const, color: colors.text },
   roiPill: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: 'rgba(91,222,0,0.18)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(91,222,0,0.28)' },
   roiPillText: { fontSize: 13, fontWeight: '900' as const, color: CK_GREEN_DARK },
-  investmentDetails: { backgroundColor: CK_SURFACE_SUBTLE, borderRadius: 14, padding: 14, marginBottom: 12, gap: 10, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
+  investmentDetails: { backgroundColor: colors.surfaceSecondary, borderRadius: 14, padding: 14, marginBottom: 12, gap: 10, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
   investmentDetailRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  investmentDetailLabel: { fontSize: 13, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
-  investmentDetailValue: { fontSize: 13, fontWeight: '700' as const, color: CK_TEXT },
+  investmentDetailLabel: { fontSize: 13, fontWeight: '600' as const, color: colors.textSecondary },
+  investmentDetailValue: { fontSize: 13, fontWeight: '700' as const, color: colors.text },
   investmentCardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  investmentDate: { fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
+  investmentDate: { fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary },
   earningsOverview: { borderRadius: 22, overflow: 'hidden', marginBottom: 24, borderWidth: 1, borderColor: 'rgba(91,222,0,0.32)', shadowColor: '#000', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.08, shadowRadius: 20, elevation: 4 },
   earningsGradient: { padding: 24, alignItems: 'center' },
   earningsHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  earningsTitle: { fontSize: 16, fontWeight: '800' as const, color: CK_TEXT },
+  earningsTitle: { fontSize: 16, fontWeight: '800' as const, color: colors.text },
   earningsAmount: { fontSize: 44, fontWeight: '900' as const, color: CK_GREEN_DARK, letterSpacing: -1, marginBottom: 4 },
-  earningsSubtext: { fontSize: 14, fontWeight: '600' as const, color: CK_TEXT_SECONDARY },
+  earningsSubtext: { fontSize: 14, fontWeight: '600' as const, color: colors.textSecondary },
   withdrawSection: { marginBottom: 24 },
-  sectionTitle: { fontSize: 18, fontWeight: '900' as const, color: CK_TEXT, marginBottom: 14 },
-  withdrawCard: { backgroundColor: CK_SURFACE, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: CK_BORDER, shadowColor: '#000', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.06, shadowRadius: 20, elevation: 4 },
+  sectionTitle: { fontSize: 18, fontWeight: '900' as const, color: colors.text, marginBottom: 14 },
+  withdrawCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.06, shadowRadius: 20, elevation: 4 },
   withdrawInfo: { marginBottom: 16 },
-  withdrawLabel: { fontSize: 13, fontWeight: '700' as const, color: CK_TEXT_SECONDARY, marginBottom: 4 },
-  withdrawAmount: { fontSize: 32, fontWeight: '900' as const, color: CK_TEXT },
-  withdrawNote: { fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY, marginTop: 4 },
-  withdrawBankInfo: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: CK_SURFACE_SUBTLE, borderRadius: 14, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
-  withdrawBankText: { fontSize: 14, fontWeight: '700' as const, color: CK_TEXT },
+  withdrawLabel: { fontSize: 13, fontWeight: '700' as const, color: colors.textSecondary, marginBottom: 4 },
+  withdrawAmount: { fontSize: 32, fontWeight: '900' as const, color: colors.text },
+  withdrawNote: { fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary, marginTop: 4 },
+  withdrawBankInfo: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: colors.surfaceSecondary, borderRadius: 14, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
+  withdrawBankText: { fontSize: 14, fontWeight: '700' as const, color: colors.text },
   withdrawButton: { borderRadius: 14, overflow: 'hidden' },
   withdrawButtonGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, gap: 6 },
   withdrawButtonText: { fontSize: 16, fontWeight: '700' as const, color: colors.white },
   earningsBreakdown: { marginBottom: 20 },
-  earningsItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: CK_SURFACE, borderRadius: 16, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: CK_BORDER, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 3 },
+  earningsItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 16, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 3 },
   earningsItemLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   earningsItemAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: CK_GREEN, alignItems: 'center', justifyContent: 'center' },
   earningsItemInitial: { fontSize: 16, fontWeight: '700' as const, color: colors.white },
-  earningsItemName: { fontSize: 15, fontWeight: '700' as const, color: CK_TEXT },
-  earningsItemRate: { fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY, marginTop: 2 },
+  earningsItemName: { fontSize: 15, fontWeight: '700' as const, color: colors.text },
+  earningsItemRate: { fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary, marginTop: 2 },
   earningsItemRight: { alignItems: 'flex-end' },
   earningsItemAmount: { fontSize: 16, fontWeight: '900' as const, color: CK_GREEN_DARK },
-  earningsItemPrincipal: { fontSize: 12, fontWeight: '600' as const, color: CK_TEXT_SECONDARY, marginTop: 2 },
+  earningsItemPrincipal: { fontSize: 12, fontWeight: '600' as const, color: colors.textSecondary, marginTop: 2 },
 });

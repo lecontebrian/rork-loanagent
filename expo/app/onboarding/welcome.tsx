@@ -13,8 +13,16 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowRight, ChevronLeft } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { BANKS } from "@/constants/banks";
 import colors from '@/constants/colors';
+
+const LOAN_CATEGORIES = [
+  { label: 'Auto', mark: 'AU' },
+  { label: 'Home', mark: 'HO' },
+  { label: 'Personal', mark: 'PE' },
+  { label: 'Student', mark: 'ST' },
+  { label: 'Business', mark: 'BU' },
+  { label: 'Refinance', mark: 'RE' },
+];
 
 const { width } = Dimensions.get("window");
 
@@ -195,19 +203,16 @@ export default function WelcomeScreen() {
 
               {index === 0 && (
                 <View style={styles.bankLogosSection}>
-                  <Text style={styles.bankLogosTitle}>30+ Trusted Partners</Text>
+                  <Text style={styles.bankLogosTitle}>Loan categories</Text>
                   <View style={styles.bankLogosGrid}>
-                    {BANKS.slice(0, 6).map((bank) => (
-                      <View key={bank.name} style={styles.bankLogoCard}>
-                        <Image
-                          source={{ uri: bank.logo }}
-                          style={styles.bankLogoImage}
-                          resizeMode="contain"
-                        />
+                    {LOAN_CATEGORIES.map((category) => (
+                      <View key={category.label} style={styles.bankLogoCard} accessibilityLabel={category.label}>
+                        <Text style={styles.categoryMark}>{category.mark}</Text>
+                        <Text style={styles.categoryLabel}>{category.label}</Text>
                       </View>
                     ))}
                   </View>
-                  <Text style={styles.bankLogosSubtext}>+ many more banks and lenders</Text>
+                  <Text style={styles.bankLogosSubtext}>Examples to compare. Loan Agent is not a lender.</Text>
                 </View>
               )}
 
@@ -288,7 +293,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: '#202327',
     alignItems: "center",
     justifyContent: "center",
   },
@@ -298,7 +303,7 @@ const styles = StyleSheet.create({
   },
   progressTrack: {
     height: 4,
-    backgroundColor: colors.surfaceTertiary,
+    backgroundColor: '#2F3336',
     borderRadius: 2,
     overflow: "hidden",
   },
@@ -318,7 +323,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: '#202327',
   },
   skipText: {
     fontSize: 14,
@@ -357,7 +362,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: '#202327',
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 32,
@@ -417,17 +422,25 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   bankLogoCard: {
-    width: 60,
-    height: 60,
-    backgroundColor: colors.surface,
+    width: 72,
+    minHeight: 64,
+    backgroundColor: '#16181C',
     borderRadius: 12,
-    padding: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
     alignItems: "center",
     justifyContent: "center",
   },
-  bankLogoImage: {
-    width: "100%",
-    height: "100%",
+  categoryMark: {
+    color: '#F4F7F5',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  categoryLabel: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: 10,
+    fontWeight: '600',
+    marginTop: 2,
   },
   bankLogosSubtext: {
     fontSize: 13,
@@ -443,7 +456,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 16,
-    backgroundColor: colors.surface,
+    backgroundColor: '#16181C',
     padding: 20,
     borderRadius: 16,
   },
@@ -481,7 +494,7 @@ const styles = StyleSheet.create({
   },
   dotInactive: {
     width: 8,
-    backgroundColor: colors.surfaceTertiary,
+    backgroundColor: '#2F3336',
   },
   dotActive: {
     width: 24,

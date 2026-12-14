@@ -3,6 +3,8 @@ import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, ArrowUpRight, ArrowDownRight, Plus, TrendingUp, Wallet, Info, ArrowDownFromLine, Percent, SendHorizontal, HandCoins } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 import React, { useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useP2PWallet } from '@/contexts/P2PWalletContext';
@@ -152,6 +154,7 @@ export default function P2PWalletScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 20 }]}
         >
+          <DemoNotice message={DEMO_COPY.p2p} />
           <View style={styles.balanceCard}>
             <LinearGradient
               colors={['#1E40AF', '#3B82F6', '#60A5FA']}

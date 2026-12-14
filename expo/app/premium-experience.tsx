@@ -2,6 +2,8 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Stack } from 'expo-router';
 import { Crown, Shield, Wallet } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import DemoNotice from '@/components/DemoNotice';
+import { DEMO_COPY } from '@/lib/serviceMode';
 
 const sections = [
   { title: 'Premium Plans', icon: Crown, items: ['Monthly: $9.99/mo', 'Power Monthly: $19.99/mo', 'Annual: $99.99/yr (save 17%)'] },
@@ -14,6 +16,7 @@ export default function PremiumExperienceScreen() {
     <>
       <Stack.Screen options={{ title: 'Premium UX Blueprint' }} />
       <ScrollView style={styles.container} contentContainerStyle={styles.content} testID="premiumUxScroll">
+        <DemoNotice message={DEMO_COPY.premium} />
         <Text style={styles.heroTitle}>Ethical, high-converting monetization</Text>
         <Text style={styles.heroSubtitle}>Charm pricing, transparent fees, and timely prompts across Premium, P2P, and affiliate flows.</Text>
         {sections.map((section) => (
