@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Animated,
   ScrollView,
-  Image,
   Dimensions,
 } from "react-native";
 import { router } from "expo-router";
@@ -34,7 +33,7 @@ const ONBOARDING_SCREENS = [
     subtitle: "Your all-in-one AI-powered loan platform",
     description: "Access loans, refinancing, and credit management—all in one secure place.",
     icon: "✨",
-    gradient: ["#000000", "#16181C"],
+    gradient: ["#000000", "#000000"],
   },
   {
     id: "unified",
@@ -183,19 +182,15 @@ export default function WelcomeScreen() {
               },
             ]}
           >
-            {index === 0 && (
-              <View pointerEvents="none" style={styles.motionBackdrop}>
-                <OnboardingMotion active={currentIndex === 0} />
-              </View>
-            )}
-            <View style={styles.slideContent}>
+            <ScrollView
+              style={styles.welcomeScroll}
+              contentContainerStyle={[styles.slideContent, index === 0 && styles.welcomeSlideContent]}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+            >
               {index === 0 ? (
-                <View style={styles.welcomeLogoContainer}>
-                  <Image
-                    source={{ uri: 'https://r2-pub.rork.com/generated-images/4a376767-2249-4ad3-b355-e8b852b56f24.png' }}
-                    style={styles.logoImage}
-                    resizeMode="contain"
-                  />
+                <View style={styles.welcomeBrand}>
+                  <OnboardingMotion active={currentIndex === 0} />
                 </View>
               ) : (
                 <View style={styles.iconContainer}>
@@ -203,14 +198,14 @@ export default function WelcomeScreen() {
                 </View>
               )}
 
-              <Text style={styles.slideTitle}>{screen.title}</Text>
-              <Text style={styles.slideSubtitle}>{screen.subtitle}</Text>
+              <Text style={[styles.slideTitle, index === 0 && styles.welcomeTitle]}>{screen.title}</Text>
+              <Text style={[styles.slideSubtitle, index === 0 && styles.welcomeSubtitle]}>{screen.subtitle}</Text>
               <Text style={styles.slideDescription}>{screen.description}</Text>
 
               {index === 0 && (
-                <View style={styles.bankLogosSection}>
-                  <Text style={styles.bankLogosTitle}>Loan categories</Text>
-                  <View style={styles.bankLogosGrid}>
+                <View style={[styles.bankLogosSection, styles.welcomeCategories]}>
+                  <Text style={[styles.bankLogosTitle, styles.welcomeCategoriesTitle]}>Loan categories</Text>
+                  <View style={[styles.bankLogosGrid, styles.welcomeCategoriesGrid]}>
                     {LOAN_CATEGORIES.map((category) => (
                       <View key={category.label} style={styles.bankLogoCard} accessibilityLabel={category.label}>
                         <Text style={styles.categoryMark}>{category.mark}</Text>
@@ -241,7 +236,7 @@ export default function WelcomeScreen() {
                   />
                 </View>
               )}
-            </View>
+            </ScrollView>
           </Animated.View>
         ))}
       </ScrollView>
@@ -347,14 +342,6 @@ const styles = StyleSheet.create({
     width: width,
     flex: 1,
   },
-  motionBackdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 0,
-  },
   slideContent: {
     flex: 1,
     paddingHorizontal: 32,
@@ -362,23 +349,35 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 1,
   },
-  welcomeLogoContainer: {
-    marginBottom: 32,
-    width: 130,
-    height: 130,
-    borderRadius: 28,
+  welcomeScroll: {
+    flex: 1,
+    width: '100%',
+  },
+  welcomeSlideContent: {
+    paddingTop: 4,
+    paddingBottom: 16,
+  },
+  welcomeBrand: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.8,
-    shadowRadius: 28,
-    elevation: 16,
+    width: '100%',
+    marginBottom: 4,
   },
-  logoImage: {
-    width: 100,
-    height: 100,
+  welcomeTitle: {
+    marginBottom: 6,
+  },
+  welcomeSubtitle: {
+    marginBottom: 8,
+  },
+  welcomeCategories: {
+    marginTop: 12,
+  },
+  welcomeCategoriesTitle: {
+    marginBottom: 8,
+  },
+  welcomeCategoriesGrid: {
+    marginBottom: 8,
+    gap: 8,
   },
   iconContainer: {
     width: 100,

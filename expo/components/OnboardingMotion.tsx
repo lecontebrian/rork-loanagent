@@ -6,13 +6,15 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { onboardingMotionFallback, onboardingMotionVideo } from './onboardingMotionSource';
 
 const poster = require('../assets/onboarding/onboarding-poster.jpg') as number;
 
-const FRAME_WIDTH = 230;
+const FRAME_WIDTH = 180;
 const FRAME_HEIGHT = Math.round(FRAME_WIDTH * (540 / 620));
+const EDGE_FADE = 32;
 
 type Props = {
   active: boolean;
@@ -120,6 +122,30 @@ export default function OnboardingMotion({ active }: Props) {
           importantForAccessibility="no"
         />
       ) : null}
+      <LinearGradient
+        pointerEvents="none"
+        colors={['#000000', 'rgba(0,0,0,0)']}
+        style={styles.fadeTop}
+      />
+      <LinearGradient
+        pointerEvents="none"
+        colors={['rgba(0,0,0,0)', '#000000']}
+        style={styles.fadeBottom}
+      />
+      <LinearGradient
+        pointerEvents="none"
+        colors={['#000000', 'rgba(0,0,0,0)']}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.fadeLeft}
+      />
+      <LinearGradient
+        pointerEvents="none"
+        colors={['rgba(0,0,0,0)', '#000000']}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.fadeRight}
+      />
     </View>
   );
 }
@@ -129,5 +155,33 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     overflow: 'hidden',
     backgroundColor: '#000000',
+  },
+  fadeTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: EDGE_FADE,
+  },
+  fadeBottom: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: EDGE_FADE,
+  },
+  fadeLeft: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    width: EDGE_FADE,
+  },
+  fadeRight: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: 0,
+    width: EDGE_FADE,
   },
 });
