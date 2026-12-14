@@ -68,7 +68,8 @@ export default function IndexScreen() {
 
       <Animated.View style={[styles.textContainer, { opacity: fadeAnim }]}>
         <Text style={styles.appName}>Loan Agent</Text>
-        <Text style={styles.tagline}>Compare loans. Understand your credit.</Text>
+        <Text style={styles.tagline}>Your Intelligent Guide</Text>
+        <Text style={[styles.tagline, { marginTop: 6 }]}>Compare loans. Understand your credit.</Text>
       </Animated.View>
 
       <Animated.View style={[styles.loader, { opacity: fadeAnim }]}>

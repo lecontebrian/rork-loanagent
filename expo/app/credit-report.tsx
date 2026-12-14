@@ -1,88 +1,162 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Info } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
+import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { useProduct } from '@/contexts/ProductContext';
-import { EmeraldRing, EM, Glass, GlossyButton } from '@/components/emerald';
-import { Fine, GlassRows, Metric, Page, PageHeader, Row, SectionTitle } from '@/components/emeraldChrome';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
-
-const BANDS = [
-  { label: 'Poor', color: '#FF5C6C', flex: 280 },
-  { label: 'Fair', color: '#2BE07A', flex: 90 },
-  { label: 'Good', color: '#00A651', flex: 90 },
-  { label: 'Very good', color: '#007A3B', flex: 60 },
-  { label: 'Excellent', color: '#9CF0BE', flex: 50 },
-];
+import { EmeraldRing, TabBar } from '@/components/emerald';
 
 export default function CreditReportScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { creditInfo, activeLoans, userProfile } = useApp();
   const { bureaus } = useProduct();
   const linked = bureaus.filter((bureau) => bureau.connected);
-  const score = creditInfo?.score ?? 0;
-  const marker = creditInfo ? Math.max(0, Math.min(100, ((score - 300) / 550) * 100)) : 0;
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <Page tab="credit">
-        <PageHeader
-          title="Credit score"
-          subtitle={creditInfo ? `Illustrative · ${new Date(creditInfo.lastUpdated).toLocaleDateString()}` : 'Illustrative'}
-          onBack={() => router.back()}
-          right={
-            <TouchableOpacity onPress={() => router.push('/credit-factors' as never)} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: EM.line }}>
-              <Info color={EM.text} size={18} />
-            </TouchableOpacity>
-          }
-        />
-        {!creditInfo ? (
-          <Glass style={{ marginTop: 18, padding: 24, alignItems: 'center' }}>
-            <Text style={{ color: EM.text, fontSize: 20, fontWeight: '700' }}>No score on file</Text>
-            <Text style={{ color: EM.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>Finish profile setup or link a bureau. A live tri-merge report needs a bureau partner.</Text>
-            <View style={{ width: '100%', marginTop: 16 }}>
-              <GlossyButton label="Link a bureau" onPress={() => router.push('/settings/credit-bureau' as never)} />
+      <View style={[styles.container, { paddingTop: insets.top }]}>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.7}>
+            <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
+          </TouchableOpacity>
+          <View style={{ alignItems: 'center' }}>
+            <Text style={styles.headerTitle}>Credit Report</Text>
+            <Text style={styles.headerSubtitle}>On-device summary</Text>
+          </View>
+          <View style={{ width: 44 }} />
+        </View>
+        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 120 }]}>
+          <DemoNotice message={DEMO_COPY.score} />
+          {!creditInfo ? (
+            <View style={styles.empty}>
+              <Text style={styles.emptyTitle}>No score on file</Text>
+              <Text style={styles.emptyBody}>
+                Finish profile setup or link a bureau. A live tri-merge report needs a bureau partner id.
+              </Text>
+              <TouchableOpacity style={styles.cta} onPress={() => router.push('/settings/credit-bureau' as never)}>
+                <Text style={styles.ctaText}>Link a bureau</Text>
+              </TouchableOpacity>
             </View>
-          </Glass>
-        ) : (
-          <>
-            <Glass style={{ marginTop: 14, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 18, alignItems: 'center' }}>
-              <EmeraldRing score={score} size={210} />
-              <View style={{ width: '100%', marginTop: 8 }}>
-                <View style={{ flexDirection: 'row', height: 10, borderRadius: 6, overflow: 'hidden', gap: 3 }}>
-                  {BANDS.map((band) => (
-                    <View key={band.label} style={{ flex: band.flex, backgroundColor: band.color, opacity: 0.9 }} />
-                  ))}
-                </View>
-                <View style={{ position: 'absolute', left: `${marker}%`, top: -7, width: 4, height: 24, borderRadius: 2, backgroundColor: '#fff', marginLeft: -2 }} />
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-                  {['300', '580', '670', '740', '800', '850'].map((tick) => (
-                    <Text key={tick} style={{ color: EM.muted, fontSize: 11 }}>{tick}</Text>
-                  ))}
+          ) : (
+            <>
+              <View style={styles.scoreCard}>
+                <Text style={styles.scoreLabel}>{userProfile?.firstName || 'Your'} score</Text>
+                <EmeraldRing score={creditInfo.score} size={210} />
+                <Text style={styles.scoreMeta}>{creditInfo.rating.toUpperCase()} · Updated {new Date(creditInfo.lastUpdated).toLocaleDateString()}</Text>
+                <View style={{ flexDirection: 'row', gap: 16, marginTop: 8 }}>
+                  <TouchableOpacity onPress={() => router.push('/credit-factors' as never)}>
+                    <Text style={{ color: colors.primaryLight, fontWeight: '700' }}>Factors</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => router.push('/credit-history' as never)}>
+                    <Text style={{ color: colors.primaryLight, fontWeight: '700' }}>History</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', width: '100%', marginTop: 16, gap: 8 }}>
-                <Metric label="This month" value={score >= 700 ? '+14' : '+6'} accent />
-                <Metric label="This year" value="+44" accent />
-                <Metric label="Next goal" value="750" />
-              </View>
-            </Glass>
-            <SectionTitle title="Insights" link="Factors" onLink={() => router.push('/credit-factors' as never)} />
-            <GlassRows>
-              <Row first title="On-time payments" subtitle="Your strongest factor" trailing={<Text style={{ color: EM.glow, fontWeight: '700' }}>{creditInfo.factors.paymentHistory}%</Text>} />
-              <Row title="Utilization" subtitle="Keep balances under 30%" trailing={<Text style={{ color: EM.glow, fontWeight: '700' }}>{creditInfo.factors.creditUtilization}%</Text>} />
-              <Row title="New credit" subtitle="Space out new applications" trailing={<Text style={{ color: EM.text, fontWeight: '700' }}>{creditInfo.factors.newCredit}%</Text>} />
-            </GlassRows>
-            <SectionTitle title="Also in this summary" link="History" onLink={() => router.push('/credit-history' as never)} />
-            <GlassRows>
-              <Row first title="Accounts" subtitle={activeLoans.length ? `${activeLoans.length} installment account${activeLoans.length === 1 ? '' : 's'} saved` : 'No installment accounts saved yet'} onPress={() => router.push('/loan-categories' as never)} />
-              <Row title="Bureaus" subtitle={linked.length ? `${linked.length} linked` : 'No bureau is linked. The score comes from your profile.'} onPress={() => router.push('/settings/credit-bureau' as never)} />
-            </GlassRows>
-            <Fine>{`${DEMO_COPY.score} ${userProfile?.firstName || 'This'} summary is not a consumer disclosure from Experian, Equifax, or TransUnion.`}</Fine>
-          </>
-        )}
-      </Page>
+              <Text style={styles.section}>Factors</Text>
+              {Object.entries(creditInfo.factors).map(([key, value]) => (
+                <View key={key} style={styles.row}>
+                  <Text style={styles.rowLabel}>{labelFor(key)}</Text>
+                  <Text style={styles.rowValue}>{value}%</Text>
+                </View>
+              ))}
+              <Text style={styles.section}>Accounts in the app</Text>
+              {activeLoans.length === 0 ? (
+                <Text style={styles.muted}>No installment accounts saved yet.</Text>
+              ) : activeLoans.map((loan) => (
+                <View key={loan.id} style={styles.row}>
+                  <View>
+                    <Text style={styles.rowLabel}>{loan.lender.name}</Text>
+                    <Text style={styles.muted}>{loan.loanType} · {loan.interestRate}% APR</Text>
+                  </View>
+                  <Text style={styles.rowValue}>${loan.currentBalance.toLocaleString()}</Text>
+                </View>
+              ))}
+              <Text style={styles.section}>Bureaus</Text>
+              {linked.length === 0 ? (
+                <Text style={styles.muted}>No bureau is linked. The score above comes from your profile.</Text>
+              ) : linked.map((bureau) => (
+                <View key={bureau.id} style={styles.row}>
+                  <Text style={styles.rowLabel}>{bureau.name}</Text>
+                  <Text style={styles.rowValue}>{bureau.score ?? creditInfo.score}</Text>
+                </View>
+              ))}
+              <Text style={styles.disclaimer}>
+                This is a summary of data stored in Loan Agent. It is not a consumer disclosure from Experian, Equifax, or TransUnion.
+              </Text>
+            </>
+          )}
+        </ScrollView>
+        <TabBar active="credit" />
+      </View>
     </>
   );
 }
+
+function labelFor(key: string) {
+  const labels: Record<string, string> = {
+    paymentHistory: 'Payment history',
+    creditUtilization: 'Credit utilization',
+    creditAge: 'Credit age',
+    creditMix: 'Credit mix',
+    newCredit: 'New credit',
+  };
+  return labels[key] || key;
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: { color: colors.text, fontSize: 17, fontWeight: '700' },
+  headerSubtitle: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
+  content: { padding: 20, gap: 10, paddingBottom: 40 },
+  scoreCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: 8,
+  },
+  scoreLabel: { color: colors.textSecondary, fontSize: 14 },
+  score: { color: colors.text, fontSize: 56, fontWeight: '800', letterSpacing: -1 },
+  scoreMeta: { color: colors.primary, fontWeight: '600' },
+  section: { color: colors.textSecondary, fontSize: 13, fontWeight: '700', letterSpacing: 0.4, marginTop: 12 },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  rowLabel: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  rowValue: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  muted: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
+  disclaimer: { color: colors.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 12 },
+  empty: { alignItems: 'center', padding: 24, gap: 10 },
+  emptyTitle: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  emptyBody: { color: colors.textSecondary, textAlign: 'center', lineHeight: 20 },
+  cta: { backgroundColor: colors.primary, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 12, marginTop: 8 },
+  ctaText: { color: colors.black, fontWeight: '700' },
+});

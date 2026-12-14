@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { User, Mail, Phone, Calendar, Lock, Check } from 'lucide-react-native';
+import { User, Mail, Phone, Calendar, Lock, Check, ArrowLeft } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import SocialAuthButtons from '@/components/SocialAuthButtons';
 import { readSupabaseSettings, signUpOrIn } from '@/lib/supabaseSync';
@@ -70,6 +70,10 @@ export default function SignupScreen() {
       <ScreenBackdrop>
       <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <TouchableOpacity onPress={() => router.back()} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginTop: 8 }}>
+            <ArrowLeft color={colors.text} size={20} />
+          </TouchableOpacity>
+          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700', marginTop: 12 }}>{mode === 'signin' ? 'Sign in' : 'Create Account'}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
             <BrandEmblem size={36} />
             <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>Loan Agent</Text>
