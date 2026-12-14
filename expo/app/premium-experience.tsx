@@ -6,7 +6,7 @@ import DemoNotice from '@/components/DemoNotice';
 import { DEMO_COPY } from '@/lib/serviceMode';
 
 const sections = [
-  { title: 'Premium Plans', icon: Crown, items: ['Monthly: $9.99/mo', 'Power Monthly: $19.99/mo', 'Annual: $99.99/yr (save 17%)'] },
+  { title: 'Premium Plans', icon: Crown, items: ['Basic: $0 per month', 'Plus: $19.99 per month', 'Pro: $29.99 per month'] },
   { title: 'Premium Benefits', icon: Shield, items: ['Deeper loan intelligence', 'Unlimited what-if simulations', 'Smart refinance alerts', 'Priority support', 'Audit-ready fee dashboards'] },
   { title: 'Fee Structure', icon: Wallet, items: ['Card/Instant: 1.5%–2.5%', 'Bank/ACH: 0%–1%', 'App fee: 0.3%–0.5% (capped at $5)'] },
 ];

@@ -4,6 +4,8 @@ import { X, Check, Crown, Shield, Zap } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
+import { TIER_CONFIG, type SubscriptionTier } from '@/constants/premium';
+import { services } from '@/lib/config';
 import { DEMO_COPY } from '@/lib/serviceMode';
 
 const { width, height } = Dimensions.get('window');
@@ -16,37 +18,14 @@ interface PaywallModalProps {
   context?: 'comparison' | 'simulation' | 'alerts' | 'generic';
 }
 
-export default function PaywallModal({ visible, onClose, featureName, benefitDescription, context = 'generic' }: PaywallModalProps) {
-  const { upgradeToPremium } = useApp();
+export default function PaywallModal({ visible, onClose, featureName, benefitDescription }: PaywallModalProps) {
+  const { upgradeTier } = useApp();
   const [show, setShow] = useState(visible);
   const slideAnim = useState(new Animated.Value(height))[0];
-  const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'yearly'>('yearly');
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionTier>('plus');
+  const selected = TIER_CONFIG[selectedPlan];
 
-  const contextualFeatures = {
-    comparison: [
-      'Unlimited side-by-side comparisons',
-      'Export-ready summary PDFs',
-      'Smart highlight of best option',
-    ],
-    simulation: [
-      'Unlimited what-if scenarios',
-      'AI insights on payoff timeline',
-      'Auto alerts when viable',
-    ],
-    alerts: [
-      'Daily Experian + lender scans',
-      'Push alerts when savings > $50/mo',
-      'Concierge review before notifying',
-    ],
-    generic: [
-      'Unlimited Loan Comparisons',
-      'Advanced What-If Simulator',
-      'Auto-Refinance Alerts',
-      'Priority Concierge Support',
-    ],
-  };
-
-  const features = contextualFeatures[context] || contextualFeatures.generic;
+  const features = selected.pros;
 
   useEffect(() => {
     if (visible) {
@@ -67,7 +46,7 @@ export default function PaywallModal({ visible, onClose, featureName, benefitDes
   }, [visible]);
 
   const handleUpgrade = () => {
-    upgradeToPremium();
+    upgradeTier(selectedPlan);
     onClose();
   };
 
@@ -118,40 +97,34 @@ export default function PaywallModal({ visible, onClose, featureName, benefitDes
             </View>
 
             <View style={styles.plansContainer}>
-              <TouchableOpacity
-                style={[styles.planCard, selectedPlan === 'yearly' && styles.selectedPlan]}
-                onPress={() => setSelectedPlan('yearly')}
-                activeOpacity={0.9}
-              >
-                {selectedPlan === 'yearly' && (
-                  <View style={styles.popularBadge}>
-                    <Text style={styles.popularText}>BEST VALUE</Text>
-                  </View>
-                )}
-                <View style={styles.planHeader}>
-                  <Text style={styles.planName}>Annual</Text>
-                  <Text style={styles.planPrice}>$99.99<Text style={styles.period}>/yr</Text></Text>
-                </View>
-                <Text style={styles.planSavings}>Save 17% ($8.33/mo)</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.planCard, selectedPlan === 'monthly' && styles.selectedPlan]}
-                onPress={() => setSelectedPlan('monthly')}
-                activeOpacity={0.9}
-              >
-                <View style={styles.planHeader}>
-                  <Text style={styles.planName}>Monthly</Text>
-                  <Text style={styles.planPrice}>$19.99<Text style={styles.period}>/mo</Text></Text>
-                </View>
-                <Text style={styles.planSavings}>Flexible, cancel anytime</Text>
-              </TouchableOpacity>
+              {(Object.keys(TIER_CONFIG) as SubscriptionTier[]).map((tier) => {
+                const config = TIER_CONFIG[tier];
+                const selectedCard = selectedPlan === tier;
+                return (
+                  <TouchableOpacity
+                    key={tier}
+                    style={[styles.planCard, selectedCard && styles.selectedPlan]}
+                    onPress={() => setSelectedPlan(tier)}
+                    activeOpacity={0.9}
+                  >
+                    {tier === 'plus' && (
+                      <View style={styles.popularBadge}>
+                        <Text style={styles.popularText}>POPULAR</Text>
+                      </View>
+                    )}
+                    <View style={styles.planHeader}>
+                      <Text style={styles.planName}>{config.name}</Text>
+                      <Text style={styles.planPrice}>{config.displayPrice}<Text style={styles.period}> per {config.period}</Text></Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             <View style={styles.privacyNote}>
               <Shield color={colors.textTertiary} size={14} />
               <Text style={styles.privacyText}>
-                We respect your privacy. No data selling. Licensed lenders only.
+                {services.stripe ? 'Stripe is configured. Confirming a card still needs the payments SDK.' : DEMO_COPY.premium}
               </Text>
             </View>
 
@@ -162,8 +135,8 @@ export default function PaywallModal({ visible, onClose, featureName, benefitDes
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
               >
-                <Text style={styles.upgradeText}>Unlock Premium for {selectedPlan === 'yearly' ? '$99.99' : '$19.99'}</Text>
-                <Text style={styles.upgradeSubtext}>{selectedPlan === 'yearly' ? 'Per year • Cancel anytime' : 'Per month • Cancel anytime'}</Text>
+                <Text style={styles.upgradeText}>Preview {selected.name} for {selected.displayPrice} per month</Text>
+                <Text style={styles.upgradeSubtext}>Per month • Cancel anytime</Text>
               </LinearGradient>
             </TouchableOpacity>
 
